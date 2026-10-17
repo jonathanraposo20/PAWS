@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard &bull; PAWS Animal Adoption &amp; Maintenance Management System</title>
+  
+  <script>
+    (function() {
+      try {
+        const s = localStorage.getItem('paws_app_settings');
+        let t = 'light';
+        if (s && JSON.parse(s).theme === 'dark') t = 'dark';
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts: Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="dashboard" data-root="./">
+
+  <div class="app-layout">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar">
+      <a href="index.html" class="sidebar-brand">
+        <div class="brand-logo-wrap">
+          <img src="assets/images/logo.svg" alt="PAWS Logo" onerror="this.src='assets/images/animal-placeholder.svg';" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PAWS</span>
+          <span class="brand-tagline">Shelter ERP v2.4</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-title">Operations</div>
+        <a href="index.html" class="nav-item active">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="pages/animals.html" class="nav-item">
+          <i class="fa-solid fa-paw"></i>
+          <span>Animals</span>
+          <span class="badge badge-available">8 New</span>
+        </a>
+        <a href="pages/adopters.html" class="nav-item">
+          <i class="fa-solid fa-users"></i>
+          <span>Adopters</span>
+        </a>
+        <a href="pages/adoptions.html" class="nav-item">
+          <i class="fa-solid fa-heart-circle-check"></i>
+          <span>Adoptions</span>
+          <span class="badge badge-pending">4</span>
+        </a>
+        <a href="pages/foster-care.html" class="nav-item">
+          <i class="fa-solid fa-house-chimney-medical"></i>
+          <span>Foster Care</span>
+          <span class="badge badge-overdue">2 Due</span>
+        </a>
+        <a href="pages/donations.html" class="nav-item">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+          <span>Donations</span>
+        </a>
+
+        <div class="sidebar-section-title">Clinical &amp; Health</div>
+        <a href="pages/veterinarians.html" class="nav-item">
+          <i class="fa-solid fa-user-doctor"></i>
+          <span>Veterinarians</span>
+        </a>
+        <a href="pages/medical-records.html" class="nav-item">
+          <i class="fa-solid fa-notes-medical"></i>
+          <span>Medical Records</span>
+        </a>
+
+        <div class="sidebar-section-title">Administration</div>
+        <a href="pages/staff.html" class="nav-item">
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span>Staff Roster</span>
+        </a>
+        <a href="pages/volunteers.html" class="nav-item">
+          <i class="fa-solid fa-hands-holding-child"></i>
+          <span>Volunteers</span>
+        </a>
+        <a href="pages/settings.html" class="nav-item">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="login.html" class="nav-item sidebar-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- App Main Area -->
+    <div class="app-main">
+      
+      <!-- Top Sticky Header -->
+      <header id="app-header" class="header">
+        <div class="header-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="header-title-wrap">
+            <h1 class="header-title">Executive Dashboard</h1>
+            <span class="header-breadcrumb">Shelter Operations &bull; Central Goa Sanctuary</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Demo Mode Badge -->
+          <div class="demo-mode-tag" title="In-Memory Prototype with session storage">
+            <span class="pulse-dot"></span>
+            <span>Demo Mode (In-Memory)</span>
+          </div>
+
+          <!-- Notifications Dropdown -->
+          <div class="dropdown-container">
+            <button type="button" class="header-btn" id="notifications-menu-btn" aria-label="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="badge-dot"></span>
+            </button>
+            <div class="dropdown-menu" id="notifications-dropdown" style="width: 320px;">
+              <div style="padding: 12px 18px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 13.5px;">Shelter Alerts</strong>
+                <span class="badge badge-warning">3 New</span>
+              </div>
+              <div style="max-height: 250px; overflow-y: auto;">
+                <div class="dropdown-item" style="padding: 12px 18px; align-items: flex-start; gap: 12px;">
+                  <i class="fa-solid fa-triangle-exclamation text-danger" style="margin-top: 2px;"></i>
+                  <div style="display: flex; flex-direction: column;">
+                    <strong style="font-size: 12.5px;">Foster Return Overdue</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">Ginger (Cat) overdue return by 15 days</span>
+                  </div>
+                </div>
+                <div class="dropdown-item" style="padding: 12px 18px; align-items: flex-start; gap: 12px;">
+                  <i class="fa-solid fa-hand-holding-dollar text-success" style="margin-top: 2px;"></i>
+                  <div style="display: flex; flex-direction: column;">
+                    <strong style="font-size: 12.5px;">New UPI Donation: &#8377;15,000</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">From Sanjay Tendulkar for Medical Fund</span>
+                  </div>
+                </div>
+                <div class="dropdown-item" style="padding: 12px 18px; align-items: flex-start; gap: 12px;">
+                  <i class="fa-solid fa-notes-medical text-warning" style="margin-top: 2px;"></i>
+                  <div style="display: flex; flex-direction: column;">
+                    <strong style="font-size: 12.5px;">Follow-up Checkup Due</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">Bruno (Dog) leg mobility review</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button type="button" class="header-btn" id="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">
+            <i id="theme-toggle-icon" class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- Administrator Profile Menu -->
+          <div class="dropdown-container">
+            <button type="button" class="profile-menu-btn" id="profile-menu-btn" aria-label="Admin Profile">
+              <img src="assets/images/avatar.svg" alt="Admin" class="profile-avatar" />
+              <div class="profile-info">
+                <span class="profile-name">Dr. Santosh Kerkar</span>
+                <span class="profile-role">Shelter Director</span>
+              </div>
+              <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--text-muted); margin-left: 2px;"></i>
+            </button>
+            <div class="dropdown-menu" id="profile-dropdown">
+              <a href="pages/settings.html" class="dropdown-item">
+                <i class="fa-solid fa-sliders"></i> Preferences
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="login.html" class="dropdown-item text-danger">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Main Content -->
+      <main class="content-container">
+
+        <!-- Hero Welcome & Quick Action Bar -->
+        <div style="background: linear-gradient(135deg, var(--primary-800) 0%, var(--primary-700) 100%); color: #ffffff; padding: 24px 28px; border-radius: var(--radius-xl); box-shadow: var(--shadow-md); display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;">
+          <div>
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+              <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; border: none;">Panaji Sanctuary</span>
+              <span style="font-size: 0.8rem; opacity: 0.85;"><i class="fa-solid fa-circle-check"></i> All 15 animal wards operating normally</span>
+            </div>
+            <h2 style="font-size: 1.6rem; color: #fff; margin-bottom: 4px;">Welcome back, Shelter Admin</h2>
+            <p style="margin-bottom: 0; opacity: 0.9; font-size: 0.9rem; max-width: 580px;">
+              Currently caring for 15 rescues across Goa. 8 wonderful animals are ready for immediate adoption into verified loving homes.
+            </p>
+          </div>
+
+          <div class="quick-actions-bar">
+            <button type="button" class="btn btn-primary" id="dash-quick-add-animal" style="background: #ffffff; color: var(--primary-800) !important; font-weight: 700;">
+              <i class="fa-solid fa-plus text-primary"></i> Add Animal
+            </button>
+            <button type="button" class="btn btn-outline" id="dash-quick-register-adopter" style="border-color: rgba(255,255,255,0.5); color: #fff !important;">
+              <i class="fa-solid fa-user-plus"></i> Register Adopter
+            </button>
+            <button type="button" class="btn btn-outline" id="dash-quick-new-adoption" style="border-color: rgba(255,255,255,0.5); color: #fff !important;">
+              <i class="fa-solid fa-heart-circle-plus"></i> New Adoption
+            </button>
+            <a href="pages/animals.html" class="btn btn-outline" style="border-color: rgba(255,255,255,0.3); color: #fff !important;">
+              Browse Directory &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- 1. Live Stat Metric Cards -->
+        <div class="stats-grid" id="dashboard-stats-container">
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">Total Rescued Animals</span>
+              <span class="stat-value" id="dash-stat-total">15</span>
+              <span class="stat-subtext"><i class="fa-solid fa-paw text-success"></i> Across 5 species</span>
+            </div>
+            <div class="stat-icon stat-icon-green"><i class="fa-solid fa-shield-dog"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">Available for Adoption</span>
+              <span class="stat-value" id="dash-stat-avail">8</span>
+              <span class="stat-subtext"><i class="fa-solid fa-heart text-success"></i> Ready for forever homes</span>
+            </div>
+            <div class="stat-icon stat-icon-teal"><i class="fa-solid fa-shield-cat"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">Pending Applications</span>
+              <span class="stat-value" id="dash-stat-pending">4</span>
+              <span class="stat-subtext text-warning"><i class="fa-solid fa-clock"></i> Verification active</span>
+            </div>
+            <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-clipboard-question"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">Registered Adopters</span>
+              <span class="stat-value" id="dash-stat-adopters">12</span>
+              <span class="stat-subtext"><i class="fa-solid fa-user-check text-success"></i> Verified KYC</span>
+            </div>
+            <div class="stat-icon stat-icon-blue"><i class="fa-solid fa-users"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">Total Donations</span>
+              <span class="stat-value" id="dash-stat-donations">&#8377;1,49,000</span>
+              <span class="stat-subtext"><i class="fa-solid fa-arrow-trend-up text-success"></i> Community funded</span>
+            </div>
+            <div class="stat-icon stat-icon-green"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-content">
+              <span class="stat-label">Staff On Leave</span>
+              <span class="stat-value" id="dash-stat-leave">2</span>
+              <span class="stat-subtext text-muted"><i class="fa-solid fa-user-clock"></i> 2 off duty today</span>
+            </div>
+            <div class="stat-icon stat-icon-amber"><i class="fa-solid fa-user-clock"></i></div>
+          </div>
+        </div>
+
+        <!-- 2. Interactive Animal Showcase (Clickable Photo Cards) -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title"><i class="fa-solid fa-heart text-danger"></i> Featured Rescues Waiting For Love</h3>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0;">Click any animal to view full profile, medical background, or submit an adoption request.</p>
+            </div>
+            <a href="pages/animals.html" class="btn btn-sm btn-outline">Explore All 15 Rescues &rarr;</a>
+          </div>
+          <div class="card-body">
+            <div class="animals-grid" id="dash-featured-animals-grid">
+              <!-- Dynamically hydrated with interactive photo cards -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Charts Section -->
+        <div class="dashboard-charts-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-line text-primary"></i> 12-Month Adoption Trajectory</h3>
+              <span class="badge badge-success">Past 12 Months</span>
+            </div>
+            <div class="card-body">
+              <div class="chart-container">
+                <canvas id="adoptions-trend-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-chart-pie text-primary"></i> Shelter Population Breakdown</h3>
+            </div>
+            <div class="card-body">
+              <div class="chart-doughnut-wrap">
+                <canvas id="animals-breakdown-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Tables & Activity Stream -->
+        <div class="dashboard-tables-grid">
+          
+          <!-- Recent Inquiries Table -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-clipboard-list text-primary"></i> Recent Adoption Inquiries</h3>
+              <a href="pages/adoptions.html" class="btn btn-sm btn-outline">View All Adoptions</a>
+            </div>
+            <div class="table-responsive">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>App ID</th>
+                    <th>Animal</th>
+                    <th>Applicant</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dash-recent-adoptions-table">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Stream -->
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title"><i class="fa-solid fa-clock-rotate-left text-primary"></i> Live Sanctuary Log</h3>
+            </div>
+            <div class="card-body">
+              <div class="activity-feed">
+                <div class="activity-item">
+                  <div class="activity-icon-wrap"><i class="fa-solid fa-paw"></i></div>
+                  <div class="activity-details">
+                    <span class="activity-title">Coco (Cocker Spaniel) Rescued</span>
+                    <span class="activity-time">2 hours ago &bull; Rescued near Calangute</span>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon-wrap"><i class="fa-solid fa-check text-success"></i></div>
+                  <div class="activity-details">
+                    <span class="activity-title">Milo (Cat) Adoption Approved</span>
+                    <span class="activity-time">5 hours ago &bull; Adopter: Ananya D'Souza</span>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon-wrap alert"><i class="fa-solid fa-clock-rotate-left text-warning"></i></div>
+                  <div class="activity-details">
+                    <span class="activity-title">Foster Placement Overdue</span>
+                    <span class="activity-time">Yesterday &bull; Ginger (Cat) in Socorro</span>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-icon-wrap"><i class="fa-solid fa-hand-holding-dollar text-success"></i></div>
+                  <div class="activity-details">
+                    <span class="activity-title">&#8377;15,000 Donation Received</span>
+                    <span class="activity-time">2 days ago &bull; Sanjay Tendulkar (Medical)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </main>
+
+      <footer class="app-footer">
+        <div><strong>PAWS &bull; Animal Adoption &amp; Maintenance Management System</strong></div>
+        <div>College Project Demo &bull; In-Memory Session Data &bull; Ready for PHP/MySQLi</div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop"></div>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Chart.js local script -->
+  <script src="assets/vendor/chart.umd.min.js"></script>
+
+  <!-- PAWS Core Engine (Zero CORS) -->
+  <script src="js/paws-core.js"></script>
+
+  <!-- Inline Dashboard Hydration & Interactivity -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // 1. Update stats
+      function refreshStats() {
+        const stats = PAWS.DataService.getDashboardStats();
+        document.getElementById('dash-stat-total').textContent = stats.totalAnimals;
+        document.getElementById('dash-stat-avail').textContent = stats.availableAnimals;
+        document.getElementById('dash-stat-pending').textContent = stats.pendingAdoptions;
+        document.getElementById('dash-stat-adopters').textContent = stats.totalAdopters;
+        document.getElementById('dash-stat-donations').textContent = PAWS.DataService.formatCurrency(stats.totalDonations);
+        document.getElementById('dash-stat-leave').textContent = stats.staffOnLeave;
+      }
+
+      refreshStats();
+
+      // 2. Render Featured Animal Cards
+      const animals = PAWS.DataService.getAllSync('animals');
+      const featured = animals.filter(a => a.adoption_status === 'Available').slice(0, 4);
+      const featuredGrid = document.getElementById('dash-featured-animals-grid');
+
+      if (featuredGrid) {
+        featuredGrid.innerHTML = featured.map(animal => `
+          <div class="animal-card">
+            <div class="animal-card-image-wrap">
+              <img src="${animal.photo_url || 'assets/images/animal-placeholder.svg'}" 
+                   alt="${animal.name}" 
+                   class="animal-card-img" 
+                   onerror="this.src='assets/images/animal-placeholder.svg';" />
+              <div class="animal-card-status-badge">
+                <span class="badge badge-available"><span class="badge-dot"></span>Available</span>
+              </div>
+              <span class="animal-card-species-tag">${animal.species}</span>
+            </div>
+            <div class="animal-card-content">
+              <div class="animal-card-header">
+                <h4 class="animal-card-name">${animal.name}</h4>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">${animal.age} yrs &bull; ${animal.gender}</span>
+              </div>
+              <div class="animal-card-details">
+                <span class="animal-detail-pill"><i class="fa-solid fa-dna"></i> ${animal.breed}</span>
+                <span class="animal-detail-pill"><i class="fa-solid fa-heart-pulse"></i> ${animal.health_status}</span>
+              </div>
+              <p class="animal-card-desc truncate" style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal;">
+                ${animal.description}
+              </p>
+              <div class="animal-card-actions">
+                <button type="button" class="btn btn-secondary btn-sm quick-view-pet" data-id="${animal.animal_id}">
+                  <i class="fa-regular fa-eye"></i> View Profile
+                </button>
+                <button type="button" class="btn btn-primary btn-sm quick-adopt-pet" data-id="${animal.animal_id}">
+                  <i class="fa-solid fa-heart"></i> Adopt
+                </button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+        // Pet modal clicks
+        featuredGrid.querySelectorAll('.quick-view-pet').forEach(btn => {
+          btn.addEventListener('click', function() {
+            const petId = Number(btn.getAttribute('data-id'));
+            const pet = PAWS.DataService.getByIdSync('animals', petId);
+            if (!pet) return;
+
+            PAWS.Modal.open({
+              title: `${pet.name} &bull; ${pet.species} (${pet.breed})`,
+              content: `
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                  <div style="height: 250px; border-radius: 12px; overflow: hidden; background: #eee;">
+                    <img src="${pet.photo_url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/images/animal-placeholder.svg';" />
+                  </div>
+                  <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <span class="badge badge-available"><span class="badge-dot"></span>Ready for Adoption</span>
+                    <span class="badge badge-info">${pet.gender}</span>
+                    <span class="badge badge-teal">${pet.age} Years Old</span>
+                    <span class="badge badge-neutral">${pet.health_status}</span>
+                  </div>
+                  <p style="font-size: 14.5px; line-height: 1.6; color: var(--text-main); margin-bottom: 0;">
+                    ${pet.description}
+                  </p>
+                  <div style="padding: 14px; background: var(--bg-surface-secondary); border-radius: 8px; border: 1px solid var(--border-color); font-size: 13px;">
+                    <strong>Sanctuary Admission:</strong> ${pet.admission_date} &bull; Fully examined and ready for home integration.
+                  </div>
+                </div>
+              `,
+              footer: `
+                <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Close</button>
+                <button type="button" class="btn btn-primary" onclick="PAWS.Modal.close(); document.getElementById('dash-quick-new-adoption').click();">
+                  <i class="fa-solid fa-heart"></i> Apply to Adopt ${pet.name}
+                </button>
+              `,
+              size: 'lg'
+            });
+          });
+        });
+
+        featuredGrid.querySelectorAll('.quick-adopt-pet').forEach(btn => {
+          btn.addEventListener('click', function() {
+            document.getElementById('dash-quick-new-adoption').click();
+          });
+        });
+      }
+
+      // 3. Render Recent Inquiries Table
+      const adoptions = PAWS.DataService.getAllSync('adoptions').slice(0, 5);
+      const tableBody = document.getElementById('dash-recent-adoptions-table');
+      if (tableBody) {
+        tableBody.innerHTML = adoptions.map(item => {
+          const animal = PAWS.DataService.getByIdSync('animals', item.animal_id);
+          const adopter = PAWS.DataService.getByIdSync('adopters', item.adopter_id);
+          const sLower = String(item.status).toLowerCase();
+          return `
+            <tr>
+              <td><strong>#${item.adoption_id}</strong></td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <img src="${animal ? animal.photo_url : 'assets/images/animal-placeholder.svg'}" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover;" onerror="this.src='assets/images/animal-placeholder.svg';" />
+                  <strong>${animal ? animal.name : 'Pet #' + item.animal_id}</strong>
+                </div>
+              </td>
+              <td>${adopter ? adopter.name : 'Adopter #' + item.adopter_id}</td>
+              <td>${item.application_date}</td>
+              <td><span class="badge badge-${sLower}"><span class="badge-dot"></span>${item.status}</span></td>
+              <td style="text-align: right;">
+                <a href="pages/adoptions.html" class="btn btn-secondary btn-sm"><i class="fa-regular fa-eye"></i></a>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // 4. Render Charts
+      const lineCanvas = document.getElementById('adoptions-trend-chart');
+      if (lineCanvas && PAWS.Charts) {
+        PAWS.Charts.renderAdoptionsChart(lineCanvas, [4, 6, 8, 5, 9, 12, 10, 14, 11, 15, 18, 16]);
+      }
+
+      const doughnutCanvas = document.getElementById('animals-breakdown-chart');
+      if (doughnutCanvas && PAWS.Charts) {
+        const counts = {
+          available: animals.filter(a => a.adoption_status === 'Available').length,
+          pending: animals.filter(a => a.adoption_status === 'Pending').length,
+          adopted: animals.filter(a => a.adoption_status === 'Adopted').length,
+          inFoster: animals.filter(a => a.adoption_status === 'In Foster').length,
+          treatment: animals.filter(a => a.adoption_status === 'Under Treatment').length
+        };
+        PAWS.Charts.renderAvailabilityChart(doughnutCanvas, counts);
+      }
+
+      // 5. Quick Actions Button Handlers
+      document.getElementById('dash-quick-add-animal').addEventListener('click', function() {
+        PAWS.Modal.open({
+          title: 'Add Rescued Animal',
+          content: `
+            <form id="dash-add-animal-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Animal Name <span class="required">*</span></label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Max" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Species <span class="required">*</span></label>
+                <select name="species" class="form-select" required>
+                  <option value="Dog">Dog</option>
+                  <option value="Cat">Cat</option>
+                  <option value="Cattle">Cattle</option>
+                  <option value="Rabbit">Rabbit</option>
+                  <option value="Bird">Bird</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Breed <span class="required">*</span></label>
+                <input type="text" name="breed" class="form-control" placeholder="e.g. Indie / Mixed" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Age (Years) <span class="required">*</span></label>
+                <input type="number" name="age" class="form-control" min="0" value="2" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Gender <span class="required">*</span></label>
+                <select name="gender" class="form-select" required>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Adoption Status <span class="required">*</span></label>
+                <select name="adoption_status" class="form-select" required>
+                  <option value="Available">Available</option>
+                  <option value="Pending">Pending</option>
+                  <option value="In Foster">In Foster</option>
+                </select>
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label">Photo Image URL</label>
+                <input type="url" name="photo_url" class="form-control" placeholder="https://images.unsplash.com/... (optional)" />
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label">Description &amp; Rescue Background</label>
+                <textarea name="description" class="form-textarea" rows="2" placeholder="Temperament, rescue area, personality..."></textarea>
+              </div>
+            </form>
+          `,
+          footer: `
+            <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Cancel</button>
+            <button type="submit" form="dash-add-animal-form" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Animal</button>
+          `,
+          size: 'lg'
+        });
+
+        document.getElementById('dash-add-animal-form').addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const fd = new FormData(this);
+          const data = Object.fromEntries(fd.entries());
+          data.age = Number(data.age) || 1;
+          data.health_status = 'Healthy';
+          data.admission_date = new Date().toISOString().slice(0, 10);
+          if (!data.photo_url) data.photo_url = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=80';
+
+          await PAWS.DataService.create('animals', data);
+          PAWS.Toast.success('Animal Saved', `${data.name} added to sanctuary inventory.`);
+          PAWS.Modal.close();
+          refreshStats();
+        });
+      });
+
+      document.getElementById('dash-quick-register-adopter').addEventListener('click', function() {
+        PAWS.Modal.open({
+          title: 'Register Prospective Adopter',
+          content: `
+            <form id="dash-add-adopter-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Adopter Full Name <span class="required">*</span></label>
+                <input type="text" name="name" class="form-control" placeholder="e.g. Priya Fernandes" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone (+91) <span class="required">*</span></label>
+                <input type="tel" name="phone" class="form-control" placeholder="+91 98221 12345" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address <span class="required">*</span></label>
+                <input type="email" name="email" class="form-control" placeholder="priya@example.com" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">City / Location <span class="required">*</span></label>
+                <select name="city" class="form-select" required>
+                  <option value="Panaji">Panaji</option>
+                  <option value="Mapusa">Mapusa</option>
+                  <option value="Margao">Margao</option>
+                  <option value="Vasco da Gama">Vasco da Gama</option>
+                  <option value="Ponda">Ponda</option>
+                  <option value="Porvorim">Porvorim</option>
+                </select>
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label">Residential Address</label>
+                <textarea name="address" class="form-textarea" rows="2" placeholder="House/Apartment number, street, landmark..."></textarea>
+              </div>
+            </form>
+          `,
+          footer: `
+            <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Cancel</button>
+            <button type="submit" form="dash-add-adopter-form" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Register Adopter</button>
+          `,
+          size: 'md'
+        });
+
+        document.getElementById('dash-add-adopter-form').addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const fd = new FormData(this);
+          const data = Object.fromEntries(fd.entries());
+          data.registration_date = new Date().toISOString().slice(0, 10);
+          data.id_proof_type = 'Aadhaar Card';
+          data.id_proof_number = 'XXXX-XXXX-9999';
+          data.total_adoptions = 0;
+
+          await PAWS.DataService.create('adopters', data);
+          PAWS.Toast.success('Adopter Registered', `${data.name} registered.`);
+          PAWS.Modal.close();
+          refreshStats();
+        });
+      });
+
+      document.getElementById('dash-quick-new-adoption').addEventListener('click', function() {
+        const animList = PAWS.DataService.getAllSync('animals');
+        const adoptList = PAWS.DataService.getAllSync('adopters');
+
+        PAWS.Modal.open({
+          title: 'Create Adoption Application',
+          content: `
+            <form id="dash-new-adoption-form" class="form-grid">
+              <div class="form-group">
+                <label class="form-label">Select Animal <span class="required">*</span></label>
+                <select name="animal_id" class="form-select" required>
+                  ${animList.map(a => `<option value="${a.animal_id}">${a.name} (${a.species} - ${a.adoption_status})</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Select Adopter <span class="required">*</span></label>
+                <select name="adopter_id" class="form-select" required>
+                  ${adoptList.map(ad => `<option value="${ad.adopter_id}">${ad.name} (${ad.city})</option>`).join('')}
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Application Date <span class="required">*</span></label>
+                <input type="date" name="application_date" class="form-control" value="${new Date().toISOString().slice(0,10)}" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Status <span class="required">*</span></label>
+                <select name="status" class="form-select" required>
+                  <option value="Pending">Pending Screening</option>
+                  <option value="Approved">Approved</option>
+                  <option value="Completed">Completed Handover</option>
+                </select>
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label">Verification Notes</label>
+                <textarea name="notes" class="form-textarea" rows="2" placeholder="Home visit details, landlord approval..."></textarea>
+              </div>
+            </form>
+          `,
+          footer: `
+            <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Cancel</button>
+            <button type="submit" form="dash-new-adoption-form" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Submit Application</button>
+          `,
+          size: 'md'
+        });
+
+        document.getElementById('dash-new-adoption-form').addEventListener('submit', async function(e) {
+          e.preventDefault();
+          const fd = new FormData(this);
+          const data = Object.fromEntries(fd.entries());
+          data.animal_id = Number(data.animal_id);
+          data.adopter_id = Number(data.adopter_id);
+
+          await PAWS.DataService.create('adoptions', data);
+          PAWS.Toast.success('Application Created', 'Adoption application recorded.');
+          PAWS.Modal.close();
+          refreshStats();
+        });
+      });
+    });
+  </script>
+</body>
+</html>

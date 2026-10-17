@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80">
+  <defs>
+    <linearGradient id="avatarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#40916c" />
+      <stop offset="100%" stop-color="#1b4332" />
+    </linearGradient>
+  </defs>
+  <circle cx="40" cy="40" r="38" fill="url(#avatarGrad)" />
+  <!-- Head -->
+  <circle cx="40" cy="30" r="14" fill="#ffffff" />
+  <!-- Body / Shoulders -->
+  <path d="M 18,65 C 20,50 30,47 40,47 C 50,47 60,50 62,65 C 57,72 49,76 40,76 C 31,76 23,72 18,65 Z" fill="#ffffff" />
+</svg>

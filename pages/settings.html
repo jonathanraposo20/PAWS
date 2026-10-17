@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>System Settings &bull; PAWS Animal Adoption &amp; Maintenance Management System</title>
+  
+  <!-- Tiny inline head script to avoid flash of wrong theme -->
+  <script>
+    (function() {
+      try {
+        const prefs = localStorage.getItem('paws_app_settings');
+        let theme = 'light';
+        if (prefs) {
+          const p = JSON.parse(prefs);
+          if (p.theme === 'dark' || (p.theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            theme = 'dark';
+          }
+        } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch(e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts: Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body data-page="settings" data-root="../">
+
+  <div class="app-layout">
+    
+    <!-- Left Navigation Sidebar -->
+    <aside id="app-sidebar" class="sidebar">
+      <a href="../index.html" class="sidebar-brand">
+        <div class="brand-logo-wrap">
+          <img src="../assets/images/logo.svg" alt="PAWS Logo" onerror="this.src='../assets/images/animal-placeholder.svg';" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">PAWS</span>
+          <span class="brand-tagline">Shelter ERP v2.4</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-title">Operations</div>
+        <a href="../index.html" class="nav-item">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>Dashboard</span>
+        </a>
+        <a href="animals.html" class="nav-item">
+          <i class="fa-solid fa-paw"></i>
+          <span>Animals</span>
+          <span class="badge badge-available">8 New</span>
+        </a>
+        <a href="adopters.html" class="nav-item">
+          <i class="fa-solid fa-users"></i>
+          <span>Adopters</span>
+        </a>
+        <a href="adoptions.html" class="nav-item">
+          <i class="fa-solid fa-heart-circle-check"></i>
+          <span>Adoptions</span>
+          <span class="badge badge-pending">4</span>
+        </a>
+        <a href="foster-care.html" class="nav-item">
+          <i class="fa-solid fa-house-chimney-medical"></i>
+          <span>Foster Care</span>
+          <span class="badge badge-overdue">2 Due</span>
+        </a>
+        <a href="donations.html" class="nav-item">
+          <i class="fa-solid fa-hand-holding-dollar"></i>
+          <span>Donations</span>
+        </a>
+
+        <div class="sidebar-section-title">Clinical &amp; Health</div>
+        <a href="veterinarians.html" class="nav-item">
+          <i class="fa-solid fa-user-doctor"></i>
+          <span>Veterinarians</span>
+        </a>
+        <a href="medical-records.html" class="nav-item">
+          <i class="fa-solid fa-notes-medical"></i>
+          <span>Medical Records</span>
+        </a>
+
+        <div class="sidebar-section-title">Administration</div>
+        <a href="staff.html" class="nav-item">
+          <i class="fa-solid fa-id-card-clip"></i>
+          <span>Staff Roster</span>
+        </a>
+        <a href="volunteers.html" class="nav-item">
+          <i class="fa-solid fa-hands-holding-child"></i>
+          <span>Volunteers</span>
+        </a>
+        <a href="settings.html" class="nav-item active">
+          <i class="fa-solid fa-gear"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="../login.html" class="nav-item sidebar-logout">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Sign Out</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- App Main Area -->
+    <div class="app-main">
+      
+      <!-- Top Sticky Header -->
+      <header id="app-header" class="header">
+        <div class="header-left">
+          <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle-btn" aria-label="Toggle Navigation">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="header-title-wrap">
+            <h1 class="header-title">System Settings</h1>
+            <span class="header-breadcrumb">Administration &bull; User Preferences, Table Density &amp; Demo Data Reset</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Demo Mode Badge -->
+          <div class="demo-mode-tag" title="In-Memory Prototype with session storage">
+            <span class="pulse-dot"></span>
+            <span>Demo Mode (In-Memory)</span>
+          </div>
+
+          <!-- Notifications Dropdown -->
+          <div class="dropdown-container">
+            <button type="button" class="header-btn" id="notifications-menu-btn" aria-label="Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="badge-dot"></span>
+            </button>
+            <div class="dropdown-menu" id="notifications-dropdown" style="width: 320px;">
+              <div style="padding: 12px 18px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 13.5px;">Shelter Alerts</strong>
+                <span class="badge badge-warning">3 New</span>
+              </div>
+              <div style="max-height: 250px; overflow-y: auto;">
+                <div class="dropdown-item" style="padding: 12px 18px; align-items: flex-start; gap: 12px;">
+                  <i class="fa-solid fa-triangle-exclamation text-danger" style="margin-top: 2px;"></i>
+                  <div style="display: flex; flex-direction: column;">
+                    <strong style="font-size: 12.5px;">Foster Return Overdue</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">Ginger (Cat) overdue return by 15 days</span>
+                  </div>
+                </div>
+                <div class="dropdown-item" style="padding: 12px 18px; align-items: flex-start; gap: 12px;">
+                  <i class="fa-solid fa-hand-holding-dollar text-success" style="margin-top: 2px;"></i>
+                  <div style="display: flex; flex-direction: column;">
+                    <strong style="font-size: 12.5px;">New UPI Donation: &#8377;15,000</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">From Sanjay Tendulkar for Medical Fund</span>
+                  </div>
+                </div>
+                <div class="dropdown-item" style="padding: 12px 18px; align-items: flex-start; gap: 12px;">
+                  <i class="fa-solid fa-notes-medical text-warning" style="margin-top: 2px;"></i>
+                  <div style="display: flex; flex-direction: column;">
+                    <strong style="font-size: 12.5px;">Follow-up Checkup Due</strong>
+                    <span style="font-size: 11.5px; color: var(--text-muted);">Bruno (Dog) leg mobility review</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Theme Toggle Button -->
+          <button type="button" class="header-btn" id="theme-toggle-btn" aria-label="Toggle Theme" title="Toggle Light/Dark Theme">
+            <i id="theme-toggle-icon" class="fa-solid fa-moon"></i>
+          </button>
+
+          <!-- Administrator Profile Menu -->
+          <div class="dropdown-container">
+            <button type="button" class="profile-menu-btn" id="profile-menu-btn" aria-label="Admin Profile">
+              <img src="../assets/images/avatar.svg" alt="Admin" class="profile-avatar" />
+              <div class="profile-info">
+                <span class="profile-name">Dr. Santosh Kerkar</span>
+                <span class="profile-role">Shelter Director</span>
+              </div>
+              <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--text-muted); margin-left: 2px;"></i>
+            </button>
+            <div class="dropdown-menu" id="profile-dropdown">
+              <a href="settings.html" class="dropdown-item">
+                <i class="fa-solid fa-sliders"></i> Preferences
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="../login.html" class="dropdown-item text-danger">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="content-container">
+        <!-- Browser-Only Note Banner -->
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px; background: rgba(82, 183, 136, 0.12); border: 1px solid rgba(82, 183, 136, 0.3); border-radius: var(--radius-md); font-size: 13.5px; flex-wrap: wrap; margin-bottom: 24px;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <i class="fa-solid fa-circle-info text-primary" style="font-size: 1.3rem;"></i>
+            <div>
+              <strong>Client-Side Preferences:</strong> Settings below are stored in your local browser storage (<code style="font-family: var(--font-mono); font-size: 12px; background: var(--bg-surface); padding: 2px 6px; border-radius: 4px;">localStorage</code>) and take effect immediately across all modules.
+            </div>
+          </div>
+          <span class="badge badge-success"><i class="fa-solid fa-hard-drive"></i> Local Storage Synced</span>
+        </div>
+
+        <div class="settings-grid">
+          
+          <!-- Card 1: Appearance & Theme -->
+          <div class="settings-card">
+            <h3 class="card-title" style="margin-bottom: 16px;">
+              <i class="fa-solid fa-palette text-primary"></i> Appearance &amp; Visual Theme
+            </h3>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-label">Interface Color Theme</span>
+                <span class="settings-desc">Choose between Forest Green Light, Deep Slate Dark, or OS system auto-matching.</span>
+              </div>
+              <select id="setting-theme-select" class="filter-select" style="min-width: 130px;">
+                <option value="system">Auto (System)</option>
+                <option value="light">Light Mode</option>
+                <option value="dark">Dark Mode</option>
+              </select>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-label">Table Row Density</span>
+                <span class="settings-desc">Compact spacing allows seeing more rows per screen on laptops.</span>
+              </div>
+              <select id="setting-density-select" class="filter-select" style="min-width: 130px;">
+                <option value="comfortable">Comfortable</option>
+                <option value="compact">Compact</option>
+              </select>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-label">Default Animal View</span>
+                <span class="settings-desc">Choose whether Animals module opens in Table grid or Photo Card view by default.</span>
+              </div>
+              <select id="setting-animal-view-select" class="filter-select" style="min-width: 130px;">
+                <option value="cards">Card Grid View</option>
+                <option value="table">Table View</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Card 2: Operations & Notifications -->
+          <div class="settings-card">
+            <h3 class="card-title" style="margin-bottom: 16px;">
+              <i class="fa-solid fa-sliders text-primary"></i> Navigation &amp; Notifications
+            </h3>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-label">Default Page Size</span>
+                <span class="settings-desc">Number of records displayed per page across all module tables.</span>
+              </div>
+              <select id="setting-rows-select" class="filter-select" style="min-width: 130px;">
+                <option value="5">5 rows</option>
+                <option value="10">10 rows</option>
+                <option value="25">25 rows</option>
+                <option value="50">50 rows</option>
+              </select>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-label">Toast Notifications</span>
+                <span class="settings-desc">Show bottom-right toast alerts upon creating, editing, or removing records.</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="setting-toast-toggle" checked />
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-item">
+              <div class="settings-info">
+                <span class="settings-label">Session Data Reset</span>
+                <span class="settings-desc">Restore in-memory test records (animals, adopters, adoptions) to original factory state.</span>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="reset-demo-data-btn">
+                <i class="fa-solid fa-rotate-left text-warning"></i> Reset Demo Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Card 3: Backend Integration Readiness -->
+          <div class="settings-card" style="grid-column: 1 / -1;">
+            <h3 class="card-title" style="margin-bottom: 16px;">
+              <i class="fa-solid fa-server text-primary"></i> Future Backend Architecture (PHP &amp; MySQL / XAMPP)
+            </h3>
+
+            <div style="font-size: 13.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+              This application has been architected with strict separation of concerns. The single swap point is 
+              <code style="font-family: var(--font-mono); background: var(--bg-surface-secondary); padding: 2px 6px; border-radius: 4px; color: var(--text-main);">js/paws-core.js</code>.
+              When plugging in PHP + MySQLi in XAMPP:
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; font-size: 13px;">
+              <div style="padding: 12px; background: var(--bg-surface-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                <strong><i class="fa-solid fa-code text-primary"></i> 1. Form Field Alignment</strong>
+                <p style="margin-top: 4px; color: var(--text-muted);">
+                  All inputs utilize real <code style="font-family: var(--font-mono);">name=""</code> attributes in snake_case (e.g. <code style="font-family: var(--font-mono);">animal_id</code>, <code style="font-family: var(--font-mono);">health_status</code>) that map directly to MySQL columns.
+                </p>
+              </div>
+
+              <div style="padding: 12px; background: var(--bg-surface-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                <strong><i class="fa-solid fa-network-wired text-info"></i> 2. Single Endpoint Swap</strong>
+                <p style="margin-top: 4px; color: var(--text-muted);">
+                  In <code style="font-family: var(--font-mono);">DataService</code>, simply replace in-memory arrays with <code style="font-family: var(--font-mono);">fetch('api/{module}.php')</code>. No UI code needs modification.
+                </p>
+              </div>
+
+              <div style="padding: 12px; background: var(--bg-surface-secondary); border-radius: 8px; border: 1px solid var(--border-color);">
+                <strong><i class="fa-solid fa-lock text-warning"></i> 3. Authentication &amp; Sessions</strong>
+                <p style="margin-top: 4px; color: var(--text-muted);">
+                  Markers in <code style="font-family: var(--font-mono);">login.js</code> and <code style="font-family: var(--font-mono);">paws-core.js</code> indicate where PHP <code style="font-family: var(--font-mono);">session_start()</code> and <code style="font-family: var(--font-mono);">password_verify()</code> will be inserted.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <div><strong>PAWS &bull; Animal Adoption &amp; Maintenance Management System</strong></div>
+        <div>College Project Demo &bull; In-Memory Session Data &bull; Ready for PHP/MySQLi</div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop"></div>
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- PAWS Core Engine (Zero CORS) -->
+  <script src="../js/paws-core.js"></script>
+
+  <!-- Module Script -->
+  <script src="../js/modules/settings.js"></script>
+
+  <!-- Mount Initialization -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      PAWS.Settings.init();
+    });
+  </script>
+</body>
+</html>

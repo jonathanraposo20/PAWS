@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login &bull; PAWS Animal Adoption &amp; Maintenance Management System</title>
+  
+  <script>
+    (function() {
+      try {
+        const s = localStorage.getItem('paws_app_settings');
+        let t = 'light';
+        if (s && JSON.parse(s).theme === 'dark') t = 'dark';
+        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch(e) {}
+    })();
+  </script>
+
+  <!-- Google Fonts: Roboto -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Master Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="login-body">
+
+  <div class="login-card-wrapper">
+    <div class="login-header">
+      <img src="assets/images/logo.svg" alt="PAWS Logo" class="login-logo" onerror="this.src='assets/images/animal-placeholder.svg';" />
+      <h1 class="login-title">PAWS Shelter ERP</h1>
+      <p class="login-subtitle">Animal Adoption &amp; Maintenance Management</p>
+    </div>
+
+    <form id="login-form" class="login-form" action="index.html" method="GET">
+      
+      <!-- Demo Notice -->
+      <div class="login-demo-notice">
+        <i class="fa-solid fa-circle-info" style="font-size: 1.15rem; margin-top: 1px;"></i>
+        <div>
+          <strong>Demo Mode Active:</strong> In-memory session prototype. No real authentication or server database connected. Click the Demo button or enter credentials.
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="username-input" class="form-label">
+          Username or Email <span class="required">*</span>
+        </label>
+        <input type="text" id="username-input" name="username" class="form-control" 
+               placeholder="admin@paws-shelter.org" value="admin@paws-shelter.org" required />
+      </div>
+
+      <div class="form-group">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <label for="password-input" class="form-label">
+            Password <span class="required">*</span>
+          </label>
+          <a href="#" id="forgot-password-link" style="font-size: 12.5px;">Forgot password?</a>
+        </div>
+        <div class="password-input-wrap">
+          <input type="password" id="password-input" name="password" class="form-control" 
+                 value="admin123" required />
+          <button type="button" id="password-toggle-btn" class="password-toggle-btn" aria-label="Toggle password visibility">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <div style="display: flex; align-items: center; justify-content: space-between; font-size: 13.5px; margin-top: 4px;">
+        <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer;">
+          <input type="checkbox" name="remember" checked style="width: 16px; height: 16px; accent-color: var(--primary-700);" />
+          Remember my session
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+      </button>
+
+      <button type="button" id="demo-admin-login-btn" class="btn btn-secondary" style="width: 100%; border: 1px solid var(--border-color);">
+        <i class="fa-solid fa-wand-magic-sparkles text-primary"></i> Continue as Demo Administrator
+      </button>
+
+      <div style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-muted);">
+        PAWS Shelter Management &bull; College Capstone Project
+      </div>
+    </form>
+  </div>
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Standard Scripts (Zero CORS) -->
+  <script src="js/paws-core.js"></script>
+  <script src="js/modules/login.js"></script>
+</body>
+</html>
