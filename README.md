@@ -179,3 +179,5 @@ All UI forms already use real `name=""` attributes matching MySQL column names, 
 
 ## 🔒 Scope Notice
 This repository contains the **Frontend Only**. In this phase, data changes persist within browser memory/session storage and reset upon clearing or clicking "Reset Demo Data". No real database or live server credentials are required or implied.
+# PAWS
+Animal Adoption &amp; Maintenance Management System
