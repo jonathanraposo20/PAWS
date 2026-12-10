@@ -97,49 +97,55 @@
       }
     ],
     renderCard: (animal, engine) => {
-      const sLower = String(animal.adoption_status || '').toLowerCase().replace(/[\s_]+/g, '-');
+      // Database-backed values are untrusted: escape them before HTML interpolation.
+      const escape = PAWS.escapeHtml;
       const fallback = '../assets/images/animal-placeholder.svg';
+      const status = String(animal.adoption_status || '');
+      const sLower = status.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '');
+      const photoUrl = animal.photo_url ? String(animal.photo_url) : fallback;
+      const age = Number(animal.age);
+      const animalId = Number(animal.animal_id);
 
       return `
         <div class="animal-card">
           <div class="animal-card-image-wrap">
-            <img src="${animal.photo_url || fallback}" 
-                 alt="${animal.name}" 
-                 class="animal-card-img" 
+            <img src="${escape(photoUrl)}"
+                 alt="${escape(animal.name)}"
+                 class="animal-card-img"
                  onerror="this.onerror=null;this.src='${fallback}';" />
             <div class="animal-card-status-badge">
               <span class="badge badge-${sLower}">
-                <span class="badge-dot"></span>${animal.adoption_status}
+                <span class="badge-dot"></span>${escape(status)}
               </span>
             </div>
-            <span class="animal-card-species-tag">${animal.species}</span>
+            <span class="animal-card-species-tag">${escape(animal.species)}</span>
           </div>
 
           <div class="animal-card-content">
             <div class="animal-card-header">
-              <h4 class="animal-card-name">${animal.name}</h4>
+              <h4 class="animal-card-name">${escape(animal.name)}</h4>
               <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">
-                ${animal.age} ${animal.age === 1 ? 'yr' : 'yrs'} &bull; ${animal.gender}
+                ${escape(Number.isFinite(age) ? age : '')} ${age === 1 ? 'yr' : 'yrs'} &bull; ${escape(animal.gender)}
               </span>
             </div>
 
             <div class="animal-card-details">
-              <span class="animal-detail-pill"><i class="fa-solid fa-dna"></i> ${animal.breed}</span>
-              <span class="animal-detail-pill"><i class="fa-solid fa-heart-pulse"></i> ${animal.health_status}</span>
+              <span class="animal-detail-pill"><i class="fa-solid fa-dna"></i> ${escape(animal.breed)}</span>
+              <span class="animal-detail-pill"><i class="fa-solid fa-heart-pulse"></i> ${escape(animal.health_status)}</span>
             </div>
 
             <p class="animal-card-desc truncate" style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal;">
-              ${animal.description || 'Gentle companion animal rescued in Goa, ready for a warm loving home.'}
+              ${escape(animal.description || 'Gentle companion animal rescued in Goa, ready for a warm loving home.')}
             </p>
 
             <div class="animal-card-actions">
-              <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${animal.animal_id}" title="View Details">
+              <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${Number.isSafeInteger(animalId) && animalId > 0 ? animalId : ''}" title="View Details">
                 <i class="fa-regular fa-eye"></i> Profile
               </button>
-              <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${animal.animal_id}" title="Edit Animal">
+              <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${Number.isSafeInteger(animalId) && animalId > 0 ? animalId : ''}" title="Edit Animal">
                 <i class="fa-regular fa-pen-to-square"></i> Edit
               </button>
-              <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${animal.animal_id}" title="Delete Animal">
+              <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${Number.isSafeInteger(animalId) && animalId > 0 ? animalId : ''}" title="Delete Animal">
                 <i class="fa-regular fa-trash-can text-danger"></i>
               </button>
             </div>
