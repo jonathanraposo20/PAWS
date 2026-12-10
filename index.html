@@ -688,8 +688,8 @@
                 </select>
               </div>
               <div class="form-group col-span-2">
-                <label class="form-label">Residential Address</label>
-                <textarea name="address" class="form-textarea" rows="2" placeholder="House/Apartment number, street, landmark..."></textarea>
+                <label class="form-label">Residential Address <span class="required">*</span></label>
+                <textarea name="address" class="form-textarea" rows="2" placeholder="House/Apartment number, street, landmark..." required></textarea>
               </div>
             </form>
           `,
@@ -702,11 +702,20 @@
 
         document.getElementById('dash-add-adopter-form').addEventListener('submit', async function(e) {
           e.preventDefault();
-          const fd = new FormData(this);
-          const data = Object.fromEntries(fd.entries());
-          data.registration_date = new Date().toISOString().slice(0, 10);
-          data.id_proof_type = 'Aadhaar Card';
-          data.id_proof_number = 'XXXX-XXXX-9999';
+          const v = PAWS.FormValidator.validate(this, [
+            { name: 'name', label: 'Adopter Full Name', type: 'text', required: true },
+            { name: 'phone', label: 'Phone (+91)', type: 'tel', required: true },
+            { name: 'email', label: 'Email Address', type: 'email', required: true },
+            { name: 'city', label: 'City / Location', type: 'select', required: true },
+            { name: 'address', label: 'Residential Address', type: 'textarea', required: true }
+          ]);
+          if (!v.isValid) return;
+
+          const data = Object.assign({}, v.data, {
+            registration_date: new Date().toLocaleDateString('en-CA'),
+            id_proof_type: 'Aadhaar Card',
+            id_proof_number: 'XXXX-XXXX-9999'
+          });
 
           try {
             await PAWS.DataService.create('adopters', data);
