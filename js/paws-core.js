@@ -834,7 +834,10 @@
   const API_MODULES = {
     animals: 'api/animals.php',
     adoptions: 'api/adoptions.php',
-    foster_care: 'api/foster-care.php'
+    foster_care: 'api/foster-care.php',
+    donations: 'api/donations.php',
+    veterinarians: 'api/veterinarians.php',
+    medical_records: 'api/medical_records.php'
   };
 
   function getApiRoot() {
@@ -1158,6 +1161,10 @@
         if (moduleName === 'animals' && payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
         if (payload.animal_id !== undefined && payload.animal_id !== '') payload.animal_id = Number(payload.animal_id);
         if (payload.adopter_id !== undefined && payload.adopter_id !== '') payload.adopter_id = Number(payload.adopter_id);
+        if (payload.vet_id !== undefined && payload.vet_id !== '') payload.vet_id = Number(payload.vet_id);
+        if (payload.amount !== undefined && payload.amount !== '') payload.amount = Number(payload.amount);
+        if (payload.cost !== undefined && payload.cost !== '') payload.cost = Number(payload.cost);
+        if (payload.experience_years !== undefined && payload.experience_years !== '') payload.experience_years = Number(payload.experience_years);
 
         const created = await this._apiRequest(API_MODULES[moduleName], {
           method: 'POST',
@@ -1223,6 +1230,10 @@
         if (moduleName === 'animals' && payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
         if (payload.animal_id !== undefined && payload.animal_id !== '') payload.animal_id = Number(payload.animal_id);
         if (payload.adopter_id !== undefined && payload.adopter_id !== '') payload.adopter_id = Number(payload.adopter_id);
+        if (payload.vet_id !== undefined && payload.vet_id !== '') payload.vet_id = Number(payload.vet_id);
+        if (payload.amount !== undefined && payload.amount !== '') payload.amount = Number(payload.amount);
+        if (payload.cost !== undefined && payload.cost !== '') payload.cost = Number(payload.cost);
+        if (payload.experience_years !== undefined && payload.experience_years !== '') payload.experience_years = Number(payload.experience_years);
 
         const updated = await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`, {
           method: 'PUT',
@@ -2516,11 +2527,14 @@
   document.addEventListener('DOMContentLoaded', () => {
     PAWS.App.init();
 
-    // Enforce PHP session guard on migrated API module pages (M4/M5)
+    // Enforce PHP session guard on migrated API module pages (M4/M5/M6)
     const isApiPage = Boolean(
       document.getElementById('animals-module-target') ||
       document.getElementById('adoptions-module-target') ||
-      document.getElementById('foster-care-module-target')
+      document.getElementById('foster-care-module-target') ||
+      document.getElementById('donations-module-target') ||
+      document.getElementById('veterinarians-module-target') ||
+      document.getElementById('medical-records-module-target')
     );
     if (isApiPage && window.PAWS && window.PAWS.Session) {
       window.PAWS.Session.ensureAuth(true).then(data => {

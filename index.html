@@ -4,15 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard &bull; PAWS Animal Adoption &amp; Maintenance Management System</title>
-  
+  <link rel="icon" type="image/png" href="favicon.png">
   <script>
     (function() {
       try {
-        const s = localStorage.getItem('paws_app_settings');
-        let t = 'light';
-        if (s && JSON.parse(s).theme === 'dark') t = 'dark';
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-        document.documentElement.setAttribute('data-theme', t);
+        const prefs = localStorage.getItem('paws_app_settings');
+        let theme = 'light';
+        if (prefs) {
+          const p = JSON.parse(prefs);
+          if (p.theme === 'dark' || (p.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            theme = 'dark';
+          }
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
       } catch(e) {}
     })();
   </script>
@@ -428,6 +434,18 @@
 
       refreshStats();
 
+      // Connect dashboard donation statistics to live PHP backend when authenticated (M6)
+      if (window.PAWS && window.PAWS.Session) {
+        PAWS.Session.ensureAuth(false).then(async (auth) => {
+          if (auth) {
+            try {
+              await PAWS.DataService.getAll('donations');
+              refreshStats();
+            } catch (e) {}
+          }
+        });
+      }
+
       // 2. Render Featured Animal Cards
       const animals = PAWS.DataService.getAllSync('animals');
       const featured = animals.filter(a => a.adoption_status === 'Available').slice(0, 4);
@@ -626,7 +644,8 @@
           e.preventDefault();
           const fd = new FormData(this);
           const data = Object.fromEntries(fd.entries());
-          data.age = Number(data.age) || 1;
+          const parsedAge = Number(data.age);
+          data.age = Number.isFinite(parsedAge) && parsedAge >= 0 ? parsedAge : 1;
           data.health_status = 'Healthy';
           data.admission_date = new Date().toISOString().slice(0, 10);
           if (!data.photo_url) data.photo_url = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=80';
