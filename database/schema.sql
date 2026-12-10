@@ -137,6 +137,8 @@ CREATE TABLE IF NOT EXISTS `donations` (
   `payment_method` ENUM('UPI', 'Bank Transfer', 'Card', 'Cash', 'Cheque') NOT NULL,
   `donation_type` ENUM('General', 'Medical Fund', 'Food & Nutrition', 'Shelter Expansion', 'Rescue Operations') NOT NULL,
   `date` DATE NOT NULL,
+  -- Note: receipt_number is optional in the existing donation form (js/modules/donations.js);
+  -- the future PHP API (api/donations.php) must auto-generate a unique receipt number when omitted.
   `receipt_number` VARCHAR(50) NOT NULL,
   `notes` TEXT NULL,
   `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

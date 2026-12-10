@@ -15,7 +15,7 @@ USE `paws_db`;
 -- ----------------------------------------------------------------------------
 
 -- Table: animals (15 rows)
-INSERT IGNORE INTO `animals` (`animal_id`, `name`, `species`, `breed`, `age`, `gender`, `health_status`, `adoption_status`, `photo_url`, `description`, `admission_date`, `traits`) VALUES
+INSERT INTO `animals` (`animal_id`, `name`, `species`, `breed`, `age`, `gender`, `health_status`, `adoption_status`, `photo_url`, `description`, `admission_date`, `traits`) VALUES
   (1, 'Sheru', 'Dog', 'Indian Pariah (Indie)', 2, 'Male', 'Healthy', 'Available', 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=80', 'Extremely energetic, affectionate indie pup rescued from Mapusa market. Fully vaccinated, sterilised, and loves playing fetch.', '2026-01-14', '["High Energy","Child Friendly","Vaccinated","House Trained"]'),
   (2, 'Bella', 'Dog', 'Golden Retriever Mix', 3, 'Female', 'Healthy', 'Adopted', 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=700&q=80', 'Gentle golden girl with warm honey eyes. Successfully adopted by the Deshmukh family in Miramar. Loves swimming in gentle waters.', '2026-01-20', '["Calm Temperament","Swimmer","Gentle with Kids"]'),
   (3, 'Milo', 'Cat', 'Domestic Shorthair', 1, 'Male', 'Healthy', 'Pending', 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=700&q=80', 'Playful ginger tabby kitten who loves feather teasers and warm sunny windowsills. 100% litter-box trained and purrs loudly.', '2026-02-02', '["Litter Trained","Playful","Indoor Cat","Purr Machine"]'),
@@ -33,7 +33,7 @@ INSERT IGNORE INTO `animals` (`animal_id`, `name`, `species`, `breed`, `age`, `g
   (15, 'Moti', 'Dog', 'Indian Spitz', 5, 'Male', 'Healthy', 'Pending', 'https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=700&q=80', 'Snow-white Indian Spitz with fluffy tail. Very alert guard dog with a loyal heart. Loves evening strolls around Panaji promenade.', '2026-06-08', '["Alert","Fluffy","Companion Dog"]');
 
 -- Table: adopters (12 rows)
-INSERT IGNORE INTO `adopters` (`adopter_id`, `name`, `phone`, `email`, `address`, `city`, `registration_date`, `id_proof_type`, `id_proof_number`) VALUES
+INSERT INTO `adopters` (`adopter_id`, `name`, `phone`, `email`, `address`, `city`, `registration_date`, `id_proof_type`, `id_proof_number`) VALUES
   (1, 'Rohan Deshmukh', '+91 98221 45678', 'rohan.deshmukh@gmail.com', 'B-402, Sea Breeze Residency, Miramar Beach', 'Panaji', '2026-01-18', 'Aadhaar Card', 'XXXX-XXXX-4512'),
   (2, 'Priya Fernandes', '+91 94238 12345', 'priya.fernandes@outlook.com', 'House No. 128, St. Jerome Church Road', 'Mapusa', '2026-01-25', 'PAN Card', 'ABCDE1234F'),
   (3, 'Vikram Kamat', '+91 98230 67890', 'vikram.kamat@kamatgroup.in', 'Villa 12, Green Hills Estate, Aquem', 'Margao', '2026-02-05', 'Passport', 'P1298456'),
@@ -48,29 +48,29 @@ INSERT IGNORE INTO `adopters` (`adopter_id`, `name`, `phone`, `email`, `address`
   (12, 'Pooja Borkar', '+91 94239 88990', 'pooja.borkar@gmail.com', 'C-14, Green Valley Apartments, Fatorda', 'Margao', '2026-06-01', 'Aadhaar Card', 'XXXX-XXXX-1934');
 
 -- Table: veterinarians (4 rows)
-INSERT IGNORE INTO `veterinarians` (`vet_id`, `name`, `specialization`, `phone`, `email`, `license_number`, `experience_years`, `clinic_name`, `availability`) VALUES
+INSERT INTO `veterinarians` (`vet_id`, `name`, `specialization`, `phone`, `email`, `license_number`, `experience_years`, `clinic_name`, `availability`) VALUES
   (1, 'Dr. Santosh Kerkar', 'Small Animal Surgery', '+91 98224 56789', 'dr.kerkar@paws-vetcare.org', 'GA-VET-2015-884', 12, 'Goa Pet Hospital, Miramar', 'Mon to Sat (9:00 AM - 2:00 PM)'),
   (2, 'Dr. Cheryl Miranda', 'Internal Medicine & Diagnostics', '+91 94231 77665', 'dr.cheryl@paws-vetcare.org', 'GA-VET-2018-912', 8, 'Panaji Animal Polyclinic', 'Tue, Thu, Sat (3:00 PM - 7:00 PM)'),
   (3, 'Dr. Ramesh Kulkarni', 'Large Animal & Cattle Care', '+91 98230 22334', 'dr.kulkarni@paws-vetcare.org', 'GA-VET-2010-452', 16, 'Ponda Rural Veterinary Centre', 'Mon, Wed, Fri (8:00 AM - 1:00 PM)'),
   (4, 'Dr. Anthony Lobo', 'Orthopedics & Trauma Surgery', '+91 98226 99881', 'dr.lobo@paws-vetcare.org', 'GA-VET-2012-671', 14, 'Mapusa Trauma & Pet Clinic', 'Daily Emergency On-Call');
 
 -- Table: adoptions (12 rows)
-INSERT IGNORE INTO `adoptions` (`adoption_id`, `animal_id`, `adopter_id`, `application_date`, `adoption_date`, `status`, `notes`) VALUES
+INSERT INTO `adoptions` (`adoption_id`, `animal_id`, `adopter_id`, `application_date`, `adoption_date`, `status`, `notes`) VALUES
   (1, 2, 1, '2026-01-22', '2026-02-05', 'Completed', 'Home verification passed. Bella is happily settled in Miramar apartment with a fenced terrace.'),
   (2, 10, 3, '2026-04-12', '2026-04-28', 'Completed', 'Full adoption completed. Follow-up 1 month inspection confirmed healthy integration.'),
-  (3, 4, 2, '2026-09-28', '', 'Pending', 'Application under background check and home visit scheduling.'),
-  (4, 12, 6, '2026-10-02', '', 'Pending', 'Applicant has prior German Shepherd experience. Waiting for landlord pet NOC.'),
-  (5, 3, 5, '2026-09-15', '', 'Approved', 'Adoption approved by manager. Scheduled handover on coming weekend.'),
-  (6, 1, 8, '2026-08-10', '', 'Rejected', 'Inadequate shelter space in rental premises. Applicant advised to re-apply after relocation.'),
-  (7, 7, 4, '2026-09-20', '', 'Pending', 'Initial phone interview completed. Family visit to shelter planned.'),
-  (8, 8, 7, '2026-10-05', '', 'Pending', 'Document verification in progress for beagle puppy adoption.'),
-  (9, 14, 9, '2026-08-22', '', 'Approved', 'Approved. Waiting on adopter completing basic dog training prep.'),
-  (10, 11, 10, '2026-07-15', '', 'Rejected', 'Applicant unable to accommodate special needs care for three-legged cat.'),
-  (11, 15, 11, '2026-09-02', '', 'Approved', 'Home inspection passed with flying colours. Handover scheduled.'),
-  (12, 9, 12, '2026-10-08', '', 'Pending', 'Rabbit adoption application submitted by high school teacher.');
+  (3, 4, 2, '2026-09-28', NULL, 'Pending', 'Application under background check and home visit scheduling.'),
+  (4, 12, 6, '2026-10-02', NULL, 'Pending', 'Applicant has prior German Shepherd experience. Waiting for landlord pet NOC.'),
+  (5, 3, 5, '2026-09-15', NULL, 'Approved', 'Adoption approved by manager. Scheduled handover on coming weekend.'),
+  (6, 1, 8, '2026-08-10', NULL, 'Rejected', 'Inadequate shelter space in rental premises. Applicant advised to re-apply after relocation.'),
+  (7, 7, 4, '2026-09-20', NULL, 'Pending', 'Initial phone interview completed. Family visit to shelter planned.'),
+  (8, 8, 7, '2026-10-05', NULL, 'Pending', 'Document verification in progress for beagle puppy adoption.'),
+  (9, 14, 9, '2026-08-22', NULL, 'Approved', 'Approved. Waiting on adopter completing basic dog training prep.'),
+  (10, 11, 10, '2026-07-15', NULL, 'Rejected', 'Applicant unable to accommodate special needs care for three-legged cat.'),
+  (11, 15, 11, '2026-09-02', NULL, 'Approved', 'Home inspection passed with flying colours. Handover scheduled.'),
+  (12, 9, 12, '2026-10-08', NULL, 'Pending', 'Rabbit adoption application submitted by high school teacher.');
 
 -- Table: foster_care (6 rows)
-INSERT IGNORE INTO `foster_care` (`foster_id`, `animal_id`, `caregiver_name`, `phone`, `email`, `address`, `placement_date`, `expected_return_date`, `status`, `notes`) VALUES
+INSERT INTO `foster_care` (`foster_id`, `animal_id`, `caregiver_name`, `phone`, `email`, `address`, `placement_date`, `expected_return_date`, `status`, `notes`) VALUES
   (1, 5, 'Maria D''Costa', '+91 98230 11223', 'maria.dcosta@gmail.com', 'House No. 45, Fontainhas Latin Quarter', '2026-09-10', '2026-10-25', 'Active', 'Quiet post-surgical care. Luna is recovering appetite nicely.'),
   (2, 13, 'Nikhil Vernekar', '+91 94238 66778', 'nikhil.vernekar@yahoo.com', 'Flat 102, Green Acres, Socorro', '2026-09-01', '2026-10-01', 'Overdue', 'Return date elapsed. Caregiver contacted; extension requested for full immunization.'),
   (3, 1, 'Shweta Angle', '+91 98224 88990', 'shweta.angle@gmail.com', '18, Palm Grove Villa, Caranzalem', '2026-02-01', '2026-03-01', 'Returned', 'Pup socialisation completed. Sheru returned to shelter in healthy condition.'),
@@ -79,7 +79,7 @@ INSERT IGNORE INTO `foster_care` (`foster_id`, `animal_id`, `caregiver_name`, `p
   (6, 14, 'Gauri Tendulkar', '+91 94231 99887', 'gauri.tendulkar@gmail.com', 'B-5, Hill View Colony, Taleigao', '2026-08-20', '2026-09-20', 'Overdue', 'Follow-up visit pending. Caregiver considers adopting permanently.');
 
 -- Table: donations (6 rows)
-INSERT IGNORE INTO `donations` (`donation_id`, `donor_name`, `email`, `phone`, `amount`, `payment_method`, `donation_type`, `date`, `receipt_number`, `notes`) VALUES
+INSERT INTO `donations` (`donation_id`, `donor_name`, `email`, `phone`, `amount`, `payment_method`, `donation_type`, `date`, `receipt_number`, `notes`) VALUES
   (1, 'Sanjay Tendulkar', 'sanjay.t@yahoo.co.in', '+91 98229 87654', 15000, 'UPI', 'Medical Fund', '2026-10-14', 'PAWS-DON-2026-001', 'Contribution towards surgical treatment of rescued indie dogs.'),
   (2, 'Goa Animal Lovers Trust', 'info@goaanimaltrust.org', '+91 98221 11222', 50000, 'Bank Transfer', 'General', '2026-10-10', 'PAWS-DON-2026-002', 'Quarterly institutional grant for shelter operation and sanitation.'),
   (3, 'Leela Sinai', 'leela.sinai@gmail.com', '+91 94238 99887', 5000, 'Card', 'Food & Nutrition', '2026-10-06', 'PAWS-DON-2026-003', 'High-protein dry food procurement for shelter puppies.'),
@@ -88,21 +88,21 @@ INSERT IGNORE INTO `donations` (`donation_id`, `donor_name`, `email`, `phone`, `
   (6, 'Vikram Kamat', 'vikram.kamat@kamatgroup.in', '+91 98230 67890', 25000, 'Card', 'General', '2026-07-25', 'PAWS-DON-2026-006', 'Annual CSR support from Kamat Hospitality Goa.');
 
 -- Table: medical_records (4 rows)
-INSERT IGNORE INTO `medical_records` (`record_id`, `animal_id`, `vet_id`, `diagnosis`, `treatment`, `visit_date`, `follow_up_date`, `cost`, `status`, `notes`) VALUES
+INSERT INTO `medical_records` (`record_id`, `animal_id`, `vet_id`, `diagnosis`, `treatment`, `visit_date`, `follow_up_date`, `cost`, `status`, `notes`) VALUES
   (1, 6, 3, 'Deep hoof puncture wound & bacterial infection', 'Debridement, antiseptic dressing, daily Ceftiofur sodium injections', '2026-10-08', '2026-10-22', 2800, 'Under Treatment', 'Gauri is walking with less limp. Hoof bandage replaced regularly.'),
   (2, 1, 1, 'Routine Sterilisation & Microchipping', 'Elective orchiectomy under general anaesthesia + ISO microchip implant', '2026-02-14', '2026-02-21', 1500, 'Completed', 'Sutures healed cleanly, microchip registered with PAWS database.'),
   (3, 4, 4, 'Right stifle joint ligament sprain', 'NSAIDs (Carprofen 75mg), cold laser therapy, strict cage rest for 10 days', '2026-09-12', '2026-10-02', 3200, 'Follow-up Required', 'Mobility test required before clearing for final adoption handover.'),
   (4, 5, 1, 'Ovariohysterectomy (Spaying) & Ear Mite Infestation', 'Flank spay surgery + Selamectin spot-on application', '2026-09-10', '2026-09-24', 1800, 'Completed', 'Incision completely healed. Ear swabs clear of parasite eggs.');
 
 -- Table: staff (4 rows)
-INSERT IGNORE INTO `staff` (`staff_id`, `name`, `role`, `department`, `phone`, `email`, `joining_date`, `employment_status`, `leave_status`) VALUES
+INSERT INTO `staff` (`staff_id`, `name`, `role`, `department`, `phone`, `email`, `joining_date`, `employment_status`, `leave_status`) VALUES
   (1, 'Mahesh Gaonkar', 'Senior Shelter Manager', 'Administration', '+91 94231 65432', 'mahesh.gaonkar@paws-shelter.org', '2021-03-10', 'Active', 'Active'),
   (2, 'Sunita Tari', 'Adoption Coordinator', 'Adoptions', '+91 98224 11990', 'sunita.tari@paws-shelter.org', '2022-06-15', 'Active', 'Active'),
   (3, 'Dominic Sequeira', 'Senior Veterinary Nurse', 'Medical', '+91 98230 77889', 'dominic.s@paws-shelter.org', '2022-11-01', 'Active', 'On Leave'),
   (4, 'Vinay Mandrekar', 'Facility Maintenance Supervisor', 'Operations', '+91 94235 66778', 'vinay.m@paws-shelter.org', '2023-09-01', 'Active', 'On Leave');
 
 -- Table: volunteers (3 rows)
-INSERT IGNORE INTO `volunteers` (`volunteer_id`, `name`, `phone`, `email`, `joining_date`, `assigned_responsibility`, `availability`, `status`) VALUES
+INSERT INTO `volunteers` (`volunteer_id`, `name`, `phone`, `email`, `joining_date`, `assigned_responsibility`, `availability`, `status`) VALUES
   (1, 'Tanisha Salgaonkar', '+91 97645 12345', 'tanisha.salgaonkar@gmail.com', '2025-03-10', 'Dog Walking & Socialisation', 'Weekends (Sat & Sun mornings)', 'Active'),
   (2, 'Chris De Souza', '+91 98230 99881', 'chris.desouza@outlook.com', '2025-04-12', 'Social Media & Pet Photography', 'Flexible / Evenings', 'Active'),
   (3, 'Gautami Prabhu', '+91 94238 77665', 'gautami.p@gmail.com', '2025-05-18', 'Adoption Drive Event Support', 'Sunday Afternoons', 'Active');
