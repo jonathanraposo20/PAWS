@@ -13,20 +13,30 @@ require_once __DIR__ . '/../../includes/auth_guard.php';
 require_method('POST');
 $body = read_json_body();
 
-$email = trim((string)($body['email'] ?? $body['username'] ?? ''));
-$password = (string)($body['password'] ?? '');
+// @todo Production Security: Implement persistent login-attempt rate limiting / throttling
+// (e.g., MySQL-backed failed_logins table or web-server/reverse-proxy rate limit) before deployment.
+$rawEmail = $body['email'] ?? ($body['username'] ?? null);
+$rawPassword = $body['password'] ?? null;
 
 $errors = [];
-if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    $errors['email'] = 'A valid email address is required.';
+if (!is_string($rawEmail)) {
+    $errors['email'] = 'Email address must be a valid string.';
+} else {
+    $email = trim($rawEmail);
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $errors['email'] = 'A valid email address is required.';
+    }
 }
-if ($password === '') {
-    $errors['password'] = 'Password is required.';
+
+if (!is_string($rawPassword) || $rawPassword === '') {
+    $errors['password'] = 'Password must be a non-empty string.';
 }
+
 if (!empty($errors)) {
     json_error('Please enter valid login credentials.', 422, $errors);
 }
 
+$password = $rawPassword;
 $conn = get_db();
 
 try {
@@ -49,7 +59,8 @@ if (!$user || !password_verify($password, (string)$user['password_hash'])) {
 }
 
 if ((int)$user['is_active'] !== 1) {
-    json_error('Account is inactive. Contact an administrator.', 403);
+    error_log('[PAWS Login] Inactive account login attempt for user_id=' . (int)$user['user_id']);
+    json_error('Invalid email or password.', 401);
 }
 
 start_secure_session();
