@@ -1754,6 +1754,23 @@ button {
   border-top: 1px solid var(--border-color);
 }
 
+/* Animal card actions include text labels, so do not inherit icon-only sizing. */
+.animal-card-actions .action-btn {
+  width: auto;
+  min-width: max-content;
+  height: 32px;
+  flex: 0 0 auto;
+  padding: 0 10px;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.animal-card-actions .action-btn.delete {
+  width: 32px;
+  min-width: 32px;
+  padding: 0;
+}
+
 /* Donations Grid */
 .donation-summary-grid {
   display: grid;
