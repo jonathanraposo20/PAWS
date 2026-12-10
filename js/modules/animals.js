@@ -101,7 +101,7 @@
       const escape = PAWS.escapeHtml;
       const fallback = '../assets/images/animal-placeholder.svg';
       const status = String(animal.adoption_status || '');
-      const sLower = status.toLowerCase().replace(/[\\s_]+/g, '-').replace(/[^a-z0-9-]/g, '');
+      const sLower = status.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^a-z0-9-]/g, '');
       const photoUrl = animal.photo_url ? String(animal.photo_url) : fallback;
       const age = Number(animal.age);
       const animalId = Number(animal.animal_id);
