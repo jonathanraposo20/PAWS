@@ -833,11 +833,14 @@
 
   const API_MODULES = {
     animals: 'api/animals.php',
+    adopters: 'api/adopters.php',
     adoptions: 'api/adoptions.php',
     foster_care: 'api/foster-care.php',
     donations: 'api/donations.php',
     veterinarians: 'api/veterinarians.php',
-    medical_records: 'api/medical_records.php'
+    medical_records: 'api/medical_records.php',
+    staff: 'api/staff.php',
+    volunteers: 'api/volunteers.php'
   };
 
   function getApiRoot() {
@@ -1007,6 +1010,10 @@
     async preload(modules = []) {
       const unique = [...new Set((modules || []).filter(Boolean))];
       await Promise.all(unique.map(m => this.getAll(m)));
+    }
+
+    async getDashboardData() {
+      return this._apiRequest('api/dashboard.php');
     }
 
     // Asynchronous read with PHP API (animals) and Supabase/mock fallback
@@ -1745,7 +1752,7 @@
       };
     }
 
-    renderAdoptionsChart(canvas, data = [4, 6, 8, 5, 9, 12, 10, 14, 11, 15, 18, 16]) {
+    renderAdoptionsChart(canvas, data = [4, 6, 8, 5, 9, 12, 10, 14, 11, 15, 18, 16], labels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']) {
       if (!canvas || typeof Chart === 'undefined') return;
       if (this._instances.has(canvas)) this._instances.get(canvas).destroy();
 
@@ -1753,7 +1760,7 @@
       const chart = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
-          labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+          labels,
           datasets: [{
             label: 'Completed Adoptions',
             data,
@@ -1917,7 +1924,15 @@
         await this.refresh();
         this._renderFull();
       } catch (err) {
-        PAWS.Toast.error('Load Failed', err.message || 'Could not load records.');
+        const msg = (err && err.message) ? err.message : 'Could not load records.';
+        PAWS.Toast.error('Load Failed', msg);
+        this.container.innerHTML = `
+          <div class="card" style="padding: 36px; text-align: center;">
+            <i class="fa-solid fa-triangle-exclamation text-danger" style="font-size: 2rem; margin-bottom: 12px;"></i>
+            <h3 style="margin-bottom: 6px;">Unable to load ${this._escapeHTML(this.config.titlePlural)}</h3>
+            <p class="text-muted" style="margin-bottom: 0;">${this._escapeHTML(msg)}</p>
+          </div>
+        `;
       }
     }
 
@@ -2527,14 +2542,18 @@
   document.addEventListener('DOMContentLoaded', () => {
     PAWS.App.init();
 
-    // Enforce PHP session guard on migrated API module pages (M4/M5/M6)
+    // Enforce PHP session guard on all migrated API module pages & dashboard (M4-M7)
     const isApiPage = Boolean(
+      document.getElementById('dashboard-stats-container') ||
       document.getElementById('animals-module-target') ||
+      document.getElementById('adopters-module-target') ||
       document.getElementById('adoptions-module-target') ||
       document.getElementById('foster-care-module-target') ||
       document.getElementById('donations-module-target') ||
       document.getElementById('veterinarians-module-target') ||
-      document.getElementById('medical-records-module-target')
+      document.getElementById('medical-records-module-target') ||
+      document.getElementById('staff-module-target') ||
+      document.getElementById('volunteers-module-target')
     );
     if (isApiPage && window.PAWS && window.PAWS.Session) {
       window.PAWS.Session.ensureAuth(true).then(data => {

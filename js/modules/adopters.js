@@ -17,7 +17,7 @@
     viewModes: ['table', 'cards'],
     defaultView: 'table',
     columns: [
-      { key: 'adopter_id', label: 'ID', sortable: true, render: (val) => `#${val}` },
+      { key: 'adopter_id', label: 'ID', sortable: true, render: (val) => `#${PAWS.escapeHtml(val)}` },
       { key: 'name', label: 'Adopter Name', sortable: true },
       { key: 'phone', label: 'Contact Phone', sortable: false },
       { key: 'email', label: 'Email Address', sortable: false },
@@ -27,7 +27,10 @@
         key: 'total_adoptions', 
         label: 'Adoptions', 
         sortable: true,
-        render: (val) => `<span class="badge ${val > 0 ? 'badge-completed' : 'badge-neutral'}"><span class="badge-dot"></span>${val} adopted</span>`
+        render: (val) => {
+          const count = Number(val) || 0;
+          return `<span class="badge ${count > 0 ? 'badge-completed' : 'badge-neutral'}"><span class="badge-dot"></span>${count} adopted</span>`;
+        }
       },
       { key: 'registration_date', label: 'Registered On', sortable: true }
     ],
@@ -73,44 +76,46 @@
         options: ['Aadhaar Card', 'PAN Card', 'Voter ID', 'Passport', 'Driving License']
       }
     ],
-    renderCard: (adopter) => {
+    renderCard: (adopter, engine) => {
+      const esc = (s) => (engine && engine._escapeHTML ? engine._escapeHTML(s) : PAWS.escapeHtml(s));
+      const initial = adopter.name ? esc(adopter.name.charAt(0)) : 'A';
       return `
         <div class="card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
             <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px;">
               <div style="display: flex; align-items: center; gap: 12px;">
                 <div style="width: 44px; height: 44px; border-radius: 50%; background: var(--primary-100); color: var(--primary-800); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.1rem;">
-                  ${adopter.name ? adopter.name.charAt(0) : 'A'}
+                  ${initial}
                 </div>
                 <div>
-                  <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main);">${adopter.name}</h4>
-                  <span style="font-size: 12.5px; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> ${adopter.city}</span>
+                  <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main);">${esc(adopter.name)}</h4>
+                  <span style="font-size: 12.5px; color: var(--text-muted);"><i class="fa-solid fa-location-dot"></i> ${esc(adopter.city)}</span>
                 </div>
               </div>
               <span class="badge ${adopter.total_adoptions > 0 ? 'badge-completed' : 'badge-neutral'}">
-                <span class="badge-dot"></span>${adopter.total_adoptions} Adopted
+                <span class="badge-dot"></span>${Number(adopter.total_adoptions) || 0} Adopted
               </span>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); margin: 12px 0;">
-              <div><i class="fa-solid fa-phone" style="width: 18px;"></i> ${adopter.phone}</div>
-              <div><i class="fa-regular fa-envelope" style="width: 18px;"></i> ${adopter.email}</div>
-              <div><i class="fa-solid fa-id-card" style="width: 18px;"></i> ${adopter.id_proof_type}: ${adopter.id_proof_number}</div>
+              <div><i class="fa-solid fa-phone" style="width: 18px;"></i> ${esc(adopter.phone)}</div>
+              <div><i class="fa-regular fa-envelope" style="width: 18px;"></i> ${esc(adopter.email)}</div>
+              <div><i class="fa-solid fa-id-card" style="width: 18px;"></i> ${esc(adopter.id_proof_type)}: ${esc(adopter.id_proof_number)}</div>
             </div>
 
             <div style="font-size: 12.5px; color: var(--text-muted); padding: 8px 12px; background: var(--bg-surface-secondary); border-radius: 6px; border: 1px solid var(--border-color); margin-bottom: 16px;">
-              <strong>Registered:</strong> ${adopter.registration_date}
+              <strong>Registered:</strong> ${esc(adopter.registration_date)}
             </div>
           </div>
 
           <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
-            <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${adopter.adopter_id}" title="View Details">
+            <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${esc(adopter.adopter_id)}" title="View Details">
               <i class="fa-regular fa-eye"></i> View
             </button>
-            <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${adopter.adopter_id}" title="Edit Adopter">
+            <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${esc(adopter.adopter_id)}" title="Edit Adopter">
               <i class="fa-regular fa-pen-to-square"></i> Edit
             </button>
-            <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${adopter.adopter_id}" title="Delete Adopter">
+            <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${esc(adopter.adopter_id)}" title="Delete Adopter">
               <i class="fa-regular fa-trash-can text-danger"></i>
             </button>
           </div>

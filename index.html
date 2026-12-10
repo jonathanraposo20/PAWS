@@ -420,67 +420,49 @@
 
   <!-- Inline Dashboard Hydration & Interactivity -->
   <script>
-    document.addEventListener('DOMContentLoaded', function() {
-      // 1. Update stats
-      function refreshStats() {
-        const stats = PAWS.DataService.getDashboardStats();
-        document.getElementById('dash-stat-total').textContent = stats.totalAnimals;
-        document.getElementById('dash-stat-avail').textContent = stats.availableAnimals;
-        document.getElementById('dash-stat-pending').textContent = stats.pendingAdoptions;
-        document.getElementById('dash-stat-adopters').textContent = stats.totalAdopters;
-        document.getElementById('dash-stat-donations').textContent = PAWS.DataService.formatCurrency(stats.totalDonations);
-        document.getElementById('dash-stat-leave').textContent = stats.staffOnLeave;
-      }
+    document.addEventListener('DOMContentLoaded', async function() {
+      const esc = PAWS.escapeHtml;
+      let latestFeatured = [];
 
-      refreshStats();
+      function renderFeatured(featured) {
+        latestFeatured = featured || [];
+        const featuredGrid = document.getElementById('dash-featured-animals-grid');
+        if (!featuredGrid) return;
 
-      // Connect dashboard donation statistics to live PHP backend when authenticated (M6)
-      if (window.PAWS && window.PAWS.Session) {
-        PAWS.Session.ensureAuth(false).then(async (auth) => {
-          if (auth) {
-            try {
-              await PAWS.DataService.getAll('donations');
-              refreshStats();
-            } catch (e) {}
-          }
-        });
-      }
+        if (latestFeatured.length === 0) {
+          featuredGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; padding: 28px; color: var(--text-muted);">No animals are currently listed as Available.</div>';
+          return;
+        }
 
-      // 2. Render Featured Animal Cards
-      const animals = PAWS.DataService.getAllSync('animals');
-      const featured = animals.filter(a => a.adoption_status === 'Available').slice(0, 4);
-      const featuredGrid = document.getElementById('dash-featured-animals-grid');
-
-      if (featuredGrid) {
-        featuredGrid.innerHTML = featured.map(animal => `
+        featuredGrid.innerHTML = latestFeatured.map(animal => `
           <div class="animal-card">
             <div class="animal-card-image-wrap">
-              <img src="${animal.photo_url || 'assets/images/animal-placeholder.svg'}" 
-                   alt="${animal.name}" 
+              <img src="${esc(animal.photo_url || 'assets/images/animal-placeholder.svg')}" 
+                   alt="${esc(animal.name)}" 
                    class="animal-card-img" 
                    onerror="this.src='assets/images/animal-placeholder.svg';" />
               <div class="animal-card-status-badge">
                 <span class="badge badge-available"><span class="badge-dot"></span>Available</span>
               </div>
-              <span class="animal-card-species-tag">${animal.species}</span>
+              <span class="animal-card-species-tag">${esc(animal.species)}</span>
             </div>
             <div class="animal-card-content">
               <div class="animal-card-header">
-                <h4 class="animal-card-name">${animal.name}</h4>
-                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">${animal.age} yrs &bull; ${animal.gender}</span>
+                <h4 class="animal-card-name">${esc(animal.name)}</h4>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text-muted);">${esc(animal.age)} yrs &bull; ${esc(animal.gender)}</span>
               </div>
               <div class="animal-card-details">
-                <span class="animal-detail-pill"><i class="fa-solid fa-dna"></i> ${animal.breed}</span>
-                <span class="animal-detail-pill"><i class="fa-solid fa-heart-pulse"></i> ${animal.health_status}</span>
+                <span class="animal-detail-pill"><i class="fa-solid fa-dna"></i> ${esc(animal.breed)}</span>
+                <span class="animal-detail-pill"><i class="fa-solid fa-heart-pulse"></i> ${esc(animal.health_status)}</span>
               </div>
               <p class="animal-card-desc truncate" style="-webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; white-space: normal;">
-                ${animal.description}
+                ${esc(animal.description || '')}
               </p>
               <div class="animal-card-actions">
-                <button type="button" class="btn btn-secondary btn-sm quick-view-pet" data-id="${animal.animal_id}">
+                <button type="button" class="btn btn-secondary btn-sm quick-view-pet" data-id="${esc(animal.animal_id)}">
                   <i class="fa-regular fa-eye"></i> View Profile
                 </button>
-                <button type="button" class="btn btn-primary btn-sm quick-adopt-pet" data-id="${animal.animal_id}">
+                <button type="button" class="btn btn-primary btn-sm quick-adopt-pet" data-id="${esc(animal.animal_id)}">
                   <i class="fa-solid fa-heart"></i> Adopt
                 </button>
               </div>
@@ -488,38 +470,37 @@
           </div>
         `).join('');
 
-        // Pet modal clicks
         featuredGrid.querySelectorAll('.quick-view-pet').forEach(btn => {
           btn.addEventListener('click', function() {
             const petId = Number(btn.getAttribute('data-id'));
-            const pet = PAWS.DataService.getByIdSync('animals', petId);
+            const pet = latestFeatured.find(a => Number(a.animal_id) === petId);
             if (!pet) return;
 
             PAWS.Modal.open({
-              title: `${pet.name} &bull; ${pet.species} (${pet.breed})`,
+              title: `${pet.name} (${pet.species} - ${pet.breed})`,
               content: `
                 <div style="display: flex; flex-direction: column; gap: 16px;">
                   <div style="height: 250px; border-radius: 12px; overflow: hidden; background: #eee;">
-                    <img src="${pet.photo_url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/images/animal-placeholder.svg';" />
+                    <img src="${esc(pet.photo_url || 'assets/images/animal-placeholder.svg')}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='assets/images/animal-placeholder.svg';" />
                   </div>
                   <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                     <span class="badge badge-available"><span class="badge-dot"></span>Ready for Adoption</span>
-                    <span class="badge badge-info">${pet.gender}</span>
-                    <span class="badge badge-teal">${pet.age} Years Old</span>
-                    <span class="badge badge-neutral">${pet.health_status}</span>
+                    <span class="badge badge-info">${esc(pet.gender)}</span>
+                    <span class="badge badge-teal">${esc(pet.age)} Years Old</span>
+                    <span class="badge badge-neutral">${esc(pet.health_status)}</span>
                   </div>
                   <p style="font-size: 14.5px; line-height: 1.6; color: var(--text-main); margin-bottom: 0;">
-                    ${pet.description}
+                    ${esc(pet.description || '')}
                   </p>
                   <div style="padding: 14px; background: var(--bg-surface-secondary); border-radius: 8px; border: 1px solid var(--border-color); font-size: 13px;">
-                    <strong>Sanctuary Admission:</strong> ${pet.admission_date} &bull; Fully examined and ready for home integration.
+                    <strong>Sanctuary Admission:</strong> ${esc(pet.admission_date)} &bull; Fully examined and ready for home integration.
                   </div>
                 </div>
               `,
               footer: `
                 <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Close</button>
                 <button type="button" class="btn btn-primary" onclick="PAWS.Modal.close(); document.getElementById('dash-quick-new-adoption').click();">
-                  <i class="fa-solid fa-heart"></i> Apply to Adopt ${pet.name}
+                  <i class="fa-solid fa-heart"></i> Apply to Adopt ${esc(pet.name)}
                 </button>
               `,
               size: 'lg'
@@ -534,26 +515,28 @@
         });
       }
 
-      // 3. Render Recent Inquiries Table
-      const adoptions = PAWS.DataService.getAllSync('adoptions').slice(0, 5);
-      const tableBody = document.getElementById('dash-recent-adoptions-table');
-      if (tableBody) {
-        tableBody.innerHTML = adoptions.map(item => {
-          const animal = PAWS.DataService.getByIdSync('animals', item.animal_id);
-          const adopter = PAWS.DataService.getByIdSync('adopters', item.adopter_id);
-          const sLower = String(item.status).toLowerCase();
+      function renderRecentAdoptions(adoptions) {
+        const tableBody = document.getElementById('dash-recent-adoptions-table');
+        if (!tableBody) return;
+        const rows = adoptions || [];
+        if (rows.length === 0) {
+          tableBody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px; color: var(--text-muted);">No adoption applications recorded yet.</td></tr>';
+          return;
+        }
+        tableBody.innerHTML = rows.map(item => {
+          const sLower = esc(String(item.status || '').toLowerCase().replace(/[^a-z0-9-]/g, ''));
           return `
             <tr>
-              <td><strong>#${item.adoption_id}</strong></td>
+              <td><strong>#${esc(item.adoption_id)}</strong></td>
               <td>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                  <img src="${animal ? animal.photo_url : 'assets/images/animal-placeholder.svg'}" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover;" onerror="this.src='assets/images/animal-placeholder.svg';" />
-                  <strong>${animal ? animal.name : 'Pet #' + item.animal_id}</strong>
+                  <img src="${esc(item.animal_photo || 'assets/images/animal-placeholder.svg')}" style="width: 32px; height: 32px; border-radius: 6px; object-fit: cover;" onerror="this.src='assets/images/animal-placeholder.svg';" />
+                  <strong>${esc(item.animal_name || ('Pet #' + item.animal_id))}</strong>
                 </div>
               </td>
-              <td>${adopter ? adopter.name : 'Adopter #' + item.adopter_id}</td>
-              <td>${item.application_date}</td>
-              <td><span class="badge badge-${sLower}"><span class="badge-dot"></span>${item.status}</span></td>
+              <td>${esc(item.adopter_name || ('Adopter #' + item.adopter_id))}</td>
+              <td>${esc(item.application_date)}</td>
+              <td><span class="badge badge-${sLower}"><span class="badge-dot"></span>${esc(item.status)}</span></td>
               <td style="text-align: right;">
                 <a href="pages/adoptions.html" class="btn btn-secondary btn-sm"><i class="fa-regular fa-eye"></i></a>
               </td>
@@ -562,23 +545,38 @@
         }).join('');
       }
 
-      // 4. Render Charts
-      const lineCanvas = document.getElementById('adoptions-trend-chart');
-      if (lineCanvas && PAWS.Charts) {
-        PAWS.Charts.renderAdoptionsChart(lineCanvas, [4, 6, 8, 5, 9, 12, 10, 14, 11, 15, 18, 16]);
+      async function loadDashboard() {
+        const auth = await PAWS.Session.ensureAuth(true);
+        if (!auth) return;
+
+        try {
+          const payload = await PAWS.DataService.getDashboardData();
+          const stats = payload.stats || {};
+          document.getElementById('dash-stat-total').textContent = stats.totalAnimals ?? 0;
+          document.getElementById('dash-stat-avail').textContent = stats.availableAnimals ?? 0;
+          document.getElementById('dash-stat-pending').textContent = stats.pendingAdoptions ?? 0;
+          document.getElementById('dash-stat-adopters').textContent = stats.totalAdopters ?? 0;
+          document.getElementById('dash-stat-donations').textContent = PAWS.DataService.formatCurrency(stats.totalDonations ?? 0);
+          document.getElementById('dash-stat-leave').textContent = stats.staffOnLeave ?? 0;
+
+          renderFeatured(payload.featured_animals || []);
+          renderRecentAdoptions(payload.recent_adoptions || []);
+
+          const lineCanvas = document.getElementById('adoptions-trend-chart');
+          if (lineCanvas && PAWS.Charts && payload.trend) {
+            PAWS.Charts.renderAdoptionsChart(lineCanvas, payload.trend.values || [], payload.trend.labels || []);
+          }
+
+          const doughnutCanvas = document.getElementById('animals-breakdown-chart');
+          if (doughnutCanvas && PAWS.Charts && payload.breakdown) {
+            PAWS.Charts.renderAvailabilityChart(doughnutCanvas, payload.breakdown);
+          }
+        } catch (err) {
+          PAWS.Toast.error('Dashboard Load Failed', err.message || 'Unable to load live dashboard data.');
+        }
       }
 
-      const doughnutCanvas = document.getElementById('animals-breakdown-chart');
-      if (doughnutCanvas && PAWS.Charts) {
-        const counts = {
-          available: animals.filter(a => a.adoption_status === 'Available').length,
-          pending: animals.filter(a => a.adoption_status === 'Pending').length,
-          adopted: animals.filter(a => a.adoption_status === 'Adopted').length,
-          inFoster: animals.filter(a => a.adoption_status === 'In Foster').length,
-          treatment: animals.filter(a => a.adoption_status === 'Under Treatment').length
-        };
-        PAWS.Charts.renderAvailabilityChart(doughnutCanvas, counts);
-      }
+      await loadDashboard();
 
       // 5. Quick Actions Button Handlers
       document.getElementById('dash-quick-add-animal').addEventListener('click', function() {
@@ -650,10 +648,14 @@
           data.admission_date = new Date().toISOString().slice(0, 10);
           if (!data.photo_url) data.photo_url = 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=80';
 
-          await PAWS.DataService.create('animals', data);
-          PAWS.Toast.success('Animal Saved', `${data.name} added to sanctuary inventory.`);
-          PAWS.Modal.close();
-          refreshStats();
+          try {
+            await PAWS.DataService.create('animals', data);
+            PAWS.Toast.success('Animal Saved', `${data.name} added to sanctuary inventory.`);
+            PAWS.Modal.close();
+            await loadDashboard();
+          } catch (err) {
+            PAWS.Toast.error('Save Failed', err.message);
+          }
         });
       });
 
@@ -705,16 +707,25 @@
           data.registration_date = new Date().toISOString().slice(0, 10);
           data.id_proof_type = 'Aadhaar Card';
           data.id_proof_number = 'XXXX-XXXX-9999';
-          data.total_adoptions = 0;
 
-          await PAWS.DataService.create('adopters', data);
-          PAWS.Toast.success('Adopter Registered', `${data.name} registered.`);
-          PAWS.Modal.close();
-          refreshStats();
+          try {
+            await PAWS.DataService.create('adopters', data);
+            PAWS.Toast.success('Adopter Registered', `${data.name} registered.`);
+            PAWS.Modal.close();
+            await loadDashboard();
+          } catch (err) {
+            PAWS.Toast.error('Registration Failed', err.message);
+          }
         });
       });
 
-      document.getElementById('dash-quick-new-adoption').addEventListener('click', function() {
+      document.getElementById('dash-quick-new-adoption').addEventListener('click', async function() {
+        try {
+          await PAWS.DataService.preload(['animals', 'adopters']);
+        } catch (err) {
+          PAWS.Toast.error('Load Failed', err.message || 'Could not load animals or adopters.');
+          return;
+        }
         const animList = PAWS.DataService.getAllSync('animals');
         const adoptList = PAWS.DataService.getAllSync('adopters');
 
@@ -725,13 +736,13 @@
               <div class="form-group">
                 <label class="form-label">Select Animal <span class="required">*</span></label>
                 <select name="animal_id" class="form-select" required>
-                  ${animList.map(a => `<option value="${a.animal_id}">${a.name} (${a.species} - ${a.adoption_status})</option>`).join('')}
+                  ${animList.map(a => `<option value="${esc(a.animal_id)}">${esc(a.name)} (${esc(a.species)} - ${esc(a.adoption_status)})</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
                 <label class="form-label">Select Adopter <span class="required">*</span></label>
                 <select name="adopter_id" class="form-select" required>
-                  ${adoptList.map(ad => `<option value="${ad.adopter_id}">${ad.name} (${ad.city})</option>`).join('')}
+                  ${adoptList.map(ad => `<option value="${esc(ad.adopter_id)}">${esc(ad.name)} (${esc(ad.city)})</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
@@ -766,10 +777,14 @@
           data.animal_id = Number(data.animal_id);
           data.adopter_id = Number(data.adopter_id);
 
-          await PAWS.DataService.create('adoptions', data);
-          PAWS.Toast.success('Application Created', 'Adoption application recorded.');
-          PAWS.Modal.close();
-          refreshStats();
+          try {
+            await PAWS.DataService.create('adoptions', data);
+            PAWS.Toast.success('Application Created', 'Adoption application recorded.');
+            PAWS.Modal.close();
+            await loadDashboard();
+          } catch (err) {
+            PAWS.Toast.error('Submit Failed', err.message);
+          }
         });
       });
     });
