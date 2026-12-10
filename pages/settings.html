@@ -224,7 +224,7 @@
 
             <div class="settings-item">
               <div class="settings-info">
-                <span class="settings-label">Interface Color Theme</span>
+                <label for="setting-theme-select" class="settings-label">Interface Color Theme</label>
                 <span class="settings-desc">Choose between Forest Green Light, Deep Slate Dark, or OS system auto-matching.</span>
               </div>
               <select id="setting-theme-select" class="filter-select" style="min-width: 130px;">
@@ -236,7 +236,7 @@
 
             <div class="settings-item">
               <div class="settings-info">
-                <span class="settings-label">Table Row Density</span>
+                <label for="setting-density-select" class="settings-label">Table Row Density</label>
                 <span class="settings-desc">Compact spacing allows seeing more rows per screen on laptops.</span>
               </div>
               <select id="setting-density-select" class="filter-select" style="min-width: 130px;">
@@ -247,7 +247,7 @@
 
             <div class="settings-item">
               <div class="settings-info">
-                <span class="settings-label">Default Animal View</span>
+                <label for="setting-animal-view-select" class="settings-label">Default Animal View</label>
                 <span class="settings-desc">Choose whether Animals module opens in Table grid or Photo Card view by default.</span>
               </div>
               <select id="setting-animal-view-select" class="filter-select" style="min-width: 130px;">
@@ -265,7 +265,7 @@
 
             <div class="settings-item">
               <div class="settings-info">
-                <span class="settings-label">Default Page Size</span>
+                <label for="setting-rows-select" class="settings-label">Default Page Size</label>
                 <span class="settings-desc">Number of records displayed per page across all module tables.</span>
               </div>
               <select id="setting-rows-select" class="filter-select" style="min-width: 130px;">
@@ -278,11 +278,11 @@
 
             <div class="settings-item">
               <div class="settings-info">
-                <span class="settings-label">Toast Notifications</span>
+                <span class="settings-label" id="setting-toast-label">Toast Notifications</span>
                 <span class="settings-desc">Show bottom-right toast alerts upon creating, editing, or removing records.</span>
               </div>
               <label class="switch">
-                <input type="checkbox" id="setting-toast-toggle" checked />
+                <input type="checkbox" id="setting-toast-toggle" aria-labelledby="setting-toast-label" checked />
                 <span class="slider"></span>
               </label>
             </div>

@@ -51,7 +51,7 @@
         age: 1,
         gender: "Male",
         health_status: "Healthy",
-        adoption_status: "Available",
+        adoption_status: "Pending",
         photo_url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=700&q=80",
         description: "Playful ginger tabby kitten who loves feather teasers and warm sunny windowsills. 100% litter-box trained and purrs loudly.",
         admission_date: "2026-02-02",
@@ -107,7 +107,7 @@
         age: 2,
         gender: "Male",
         health_status: "Healthy",
-        adoption_status: "Available",
+        adoption_status: "Pending",
         photo_url: "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=700&q=80",
         description: "Gorgeous chocolate Labrador. Loving, polite, and great with children and other pets. Surrendered due to family relocation.",
         admission_date: "2026-03-12",
@@ -121,7 +121,7 @@
         age: 1,
         gender: "Female",
         health_status: "Healthy",
-        adoption_status: "Available",
+        adoption_status: "Pending",
         photo_url: "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=700&q=80",
         description: "Spirited tri-color beagle puppy with a cheerful tail wag. Loves sniffing backyard trails and snuggling on blankets.",
         admission_date: "2026-03-20",
@@ -135,7 +135,7 @@
         age: 1,
         gender: "Male",
         health_status: "Healthy",
-        adoption_status: "Available",
+        adoption_status: "Pending",
         photo_url: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=700&q=80",
         description: "Gentle white bunny with soft velvet ears. Rescued from an abandoned cage. Enjoys fresh coriander, carrots, and clean straw.",
         admission_date: "2026-04-01",
@@ -163,7 +163,7 @@
         age: 2,
         gender: "Male",
         health_status: "Special Needs",
-        adoption_status: "Available",
+        adoption_status: "In Foster",
         photo_url: "https://images.unsplash.com/photo-1513360309081-37ff0c47bd0c?auto=format&fit=crop&w=700&q=80",
         description: "Three-legged champion with striking blue eyes. Amputated after an old injury, now climbs and hops with joy. Looking for an indoor home.",
         admission_date: "2026-04-18",
@@ -205,7 +205,7 @@
         age: 2,
         gender: "Female",
         health_status: "Healthy",
-        adoption_status: "Available",
+        adoption_status: "In Foster",
         photo_url: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=700&q=80",
         description: "Silky ears, bouncy step, loves ball games. Rescued in Calangute and now healthy and eager for a loving family.",
         admission_date: "2026-05-25",
@@ -219,7 +219,7 @@
         age: 5,
         gender: "Male",
         health_status: "Healthy",
-        adoption_status: "Available",
+        adoption_status: "Pending",
         photo_url: "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=700&q=80",
         description: "Snow-white Indian Spitz with fluffy tail. Very alert guard dog with a loyal heart. Loves evening strolls around Panaji promenade.",
         admission_date: "2026-06-08",
@@ -796,6 +796,7 @@
         name: "Chris De Souza",
         phone: "+91 98230 99881",
         email: "chris.desouza@outlook.com",
+        joining_date: "2025-04-12",
         assigned_responsibility: "Social Media & Pet Photography",
         availability: "Flexible / Evenings",
         status: "Active"
@@ -805,6 +806,7 @@
         name: "Gautami Prabhu",
         phone: "+91 94238 77665",
         email: "gautami.p@gmail.com",
+        joining_date: "2025-05-18",
         assigned_responsibility: "Adoption Drive Event Support",
         availability: "Sunday Afternoons",
         status: "Active"
@@ -828,6 +830,103 @@
   };
 
   const STORAGE_SESSION_KEY = 'paws_in_memory_session_store_v2';
+
+  const API_MODULES = {
+    animals: 'api/animals.php',
+    adopters: 'api/adopters.php',
+    adoptions: 'api/adoptions.php',
+    foster_care: 'api/foster-care.php',
+    donations: 'api/donations.php',
+    veterinarians: 'api/veterinarians.php',
+    medical_records: 'api/medical_records.php',
+    staff: 'api/staff.php',
+    volunteers: 'api/volunteers.php'
+  };
+
+  function getApiRoot() {
+    return window.location.pathname.includes('/pages/') ? '../' : '';
+  }
+
+  /* ==========================================================================
+     1B. PHP SESSION & CSRF MANAGER
+     ========================================================================== */
+  PAWS.Session = {
+    user: null,
+    csrfToken: null,
+    _inflight: null,
+
+    async ensureAuth(redirectOnFail = true) {
+      if (this.user && this.csrfToken) {
+        return { user: this.user, csrf_token: this.csrfToken };
+      }
+      if (this._inflight) {
+        return this._inflight;
+      }
+
+      const root = getApiRoot();
+      this._inflight = (async () => {
+        try {
+          const res = await fetch(`${root}api/auth/me.php`, {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: { 'Accept': 'application/json' }
+          });
+
+          if (res.status === 401 || res.status === 403) {
+            this.user = null;
+            this.csrfToken = null;
+            if (redirectOnFail) {
+              window.location.href = `${root}login.html`;
+            }
+            return null;
+          }
+
+          const payload = await res.json();
+          if (!res.ok || !payload || !payload.success || !payload.data) {
+            if (redirectOnFail) {
+              window.location.href = `${root}login.html`;
+            }
+            return null;
+          }
+
+          this.user = payload.data.user || null;
+          this.csrfToken = payload.data.csrf_token || null;
+          return payload.data;
+        } catch (err) {
+          if (redirectOnFail) {
+            window.location.href = `${root}login.html`;
+          }
+          return null;
+        } finally {
+          this._inflight = null;
+        }
+      })();
+
+      return this._inflight;
+    },
+
+    async logout() {
+      const root = getApiRoot();
+      try {
+        await fetch(`${root}api/auth/logout.php`, {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            ...(this.csrfToken ? { 'X-CSRF-Token': this.csrfToken } : {})
+          },
+          body: JSON.stringify({})
+        });
+      } catch (e) {
+        // Proceed to login redirect even if request fails
+      } finally {
+        this.user = null;
+        this.csrfToken = null;
+        window.location.href = `${root}login.html`;
+      }
+    }
+  };
 
   class DataServiceEngine {
     constructor() {
@@ -860,8 +959,90 @@
       this._persist();
     }
 
-    // FUTURE: replace with fetch(`api/${moduleName}.php?action=list`)
+    async _apiRequest(relativePath, options = {}) {
+      const root = getApiRoot();
+      const method = (options.method || 'GET').toUpperCase();
+      const headers = Object.assign({ 'Accept': 'application/json' }, options.headers || {});
+
+      if (method !== 'GET' && method !== 'HEAD') {
+        if (!PAWS.Session.csrfToken) {
+          await PAWS.Session.ensureAuth(true);
+        }
+        headers['Content-Type'] = 'application/json';
+        if (PAWS.Session.csrfToken) {
+          headers['X-CSRF-Token'] = PAWS.Session.csrfToken;
+        }
+      }
+
+      const res = await fetch(`${root}${relativePath}`, {
+        method,
+        credentials: 'same-origin',
+        headers,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+      });
+
+      if (res.status === 401) {
+        PAWS.Session.user = null;
+        PAWS.Session.csrfToken = null;
+        window.location.href = `${root}login.html`;
+        throw new Error('Your session has expired. Redirecting to login...');
+      }
+
+      let payload = null;
+      try {
+        payload = await res.json();
+      } catch (e) {
+        throw new Error('Unexpected server response.');
+      }
+
+      if (!res.ok || !payload || !payload.success) {
+        let msg = (payload && payload.message) ? payload.message : `Request failed (${res.status}).`;
+        if (payload && payload.errors && typeof payload.errors === 'object') {
+          const firstErr = Object.values(payload.errors)[0];
+          if (firstErr) msg = firstErr;
+        }
+        throw new Error(msg);
+      }
+
+      return payload.data;
+    }
+
+    async preload(modules = []) {
+      const unique = [...new Set((modules || []).filter(Boolean))];
+      await Promise.all(unique.map(m => this.getAll(m)));
+    }
+
+    async getDashboardData() {
+      return this._apiRequest('api/dashboard.php');
+    }
+
+    // Asynchronous read with PHP API (animals) and Supabase/mock fallback
     async getAll(moduleName) {
+      if (moduleName === 'animals' && window.PAWS && window.PAWS.supabase && window.PAWS.isSupabaseConfigured) {
+        try {
+          const { data, error } = await window.PAWS.supabase
+            .from('animals')
+            .select('*')
+            .order('animal_id', { ascending: false });
+
+          if (error) throw error;
+          if (Array.isArray(data)) {
+            // Synchronize in-memory cache for synchronous render paths
+            this._store.animals = JSON.parse(JSON.stringify(data));
+            return data;
+          }
+        } catch (err) {
+          console.warn('[PAWS DataService] Supabase getAll("animals") failed, falling back to local cache:', err.message);
+        }
+      }
+
+      if (API_MODULES[moduleName]) {
+        const data = await this._apiRequest(API_MODULES[moduleName]);
+        const list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
+        this._store[moduleName] = JSON.parse(JSON.stringify(list));
+        return JSON.parse(JSON.stringify(list));
+      }
+
       if (!this._store[moduleName]) return [];
       return JSON.parse(JSON.stringify(this._store[moduleName]));
     }
@@ -872,8 +1053,42 @@
       return JSON.parse(JSON.stringify(this._store[moduleName]));
     }
 
-    // FUTURE: replace with fetch(`api/${moduleName}.php?action=get&id=${id}`)
+    // Asynchronous getById with PHP API (animals) and Supabase/mock fallback
     async getById(moduleName, id) {
+      if (moduleName === 'animals' && window.PAWS && window.PAWS.supabase && window.PAWS.isSupabaseConfigured) {
+        try {
+          const { data, error } = await window.PAWS.supabase
+            .from('animals')
+            .select('*')
+            .eq('animal_id', Number(id))
+            .single();
+
+          if (error) throw error;
+          if (data) {
+            // Update in cache
+            const idx = (this._store.animals || []).findIndex(a => Number(a.animal_id) === Number(id));
+            if (idx >= 0) this._store.animals[idx] = data;
+            else if (this._store.animals) this._store.animals.push(data);
+            return data;
+          }
+        } catch (err) {
+          console.warn(`[PAWS DataService] Supabase getById("animals", ${id}) failed:`, err.message);
+        }
+      }
+
+      if (API_MODULES[moduleName]) {
+        const numId = Number(id);
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
+        const data = await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`);
+        if (data) {
+          if (!this._store[moduleName]) this._store[moduleName] = [];
+          const idx = this._store[moduleName].findIndex(r => Number(r[pk]) === numId);
+          if (idx >= 0) this._store[moduleName][idx] = JSON.parse(JSON.stringify(data));
+          else this._store[moduleName].push(JSON.parse(JSON.stringify(data)));
+        }
+        return data ? JSON.parse(JSON.stringify(data)) : null;
+      }
+
       return this.getByIdSync(moduleName, id);
     }
 
@@ -885,8 +1100,91 @@
       return item ? JSON.parse(JSON.stringify(item)) : null;
     }
 
-    // FUTURE: replace with fetch(`api/${moduleName}.php?action=create`, { method: 'POST', body: ... })
+    _syncAnimalStatus(animalId) {
+      if (!animalId) return;
+      const numId = Number(animalId);
+      const animal = (this._store.animals || []).find(a => Number(a.animal_id) === numId);
+      if (!animal) return;
+
+      const hasCompleted = (this._store.adoptions || []).some(
+        a => Number(a.animal_id) === numId && a.status === 'Completed'
+      );
+      if (hasCompleted) {
+        animal.adoption_status = 'Adopted';
+        return;
+      }
+
+      const hasFoster = (this._store.foster_care || []).some(
+        f => Number(f.animal_id) === numId && (f.status === 'Active' || f.status === 'Overdue')
+      );
+      if (hasFoster) {
+        animal.adoption_status = 'In Foster';
+        return;
+      }
+
+      const hasPendingOrApproved = (this._store.adoptions || []).some(
+        a => Number(a.animal_id) === numId && (a.status === 'Pending' || a.status === 'Approved')
+      );
+      if (hasPendingOrApproved) {
+        animal.adoption_status = 'Pending';
+        return;
+      }
+
+      if (animal.adoption_status === 'Adopted' || animal.adoption_status === 'In Foster' || animal.adoption_status === 'Pending') {
+        animal.adoption_status = 'Available';
+      }
+    }
+
+    // Asynchronous create with Supabase client support
     async create(moduleName, itemData) {
+      if (moduleName === 'animals' && window.PAWS && window.PAWS.supabase && window.PAWS.isSupabaseConfigured) {
+        // Clean data: eliminate empty strings for nullable numbers/dates if any
+        const payload = Object.assign({}, itemData);
+        delete payload.animal_id;
+        if (payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
+        if (!payload.traits) payload.traits = [];
+
+        const { data, error } = await window.PAWS.supabase
+          .from('animals')
+          .insert([payload])
+          .select()
+          .single();
+
+        if (error) {
+          throw new Error(`[Supabase Error] ${error.message}`);
+        }
+
+        if (data) {
+          if (!this._store.animals) this._store.animals = [];
+          this._store.animals.unshift(data);
+          return data;
+        }
+      }
+
+      if (API_MODULES[moduleName]) {
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
+        const payload = Object.assign({}, itemData);
+        delete payload[pk];
+        if (moduleName === 'animals' && payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
+        if (payload.animal_id !== undefined && payload.animal_id !== '') payload.animal_id = Number(payload.animal_id);
+        if (payload.adopter_id !== undefined && payload.adopter_id !== '') payload.adopter_id = Number(payload.adopter_id);
+        if (payload.vet_id !== undefined && payload.vet_id !== '') payload.vet_id = Number(payload.vet_id);
+        if (payload.amount !== undefined && payload.amount !== '') payload.amount = Number(payload.amount);
+        if (payload.cost !== undefined && payload.cost !== '') payload.cost = Number(payload.cost);
+        if (payload.experience_years !== undefined && payload.experience_years !== '') payload.experience_years = Number(payload.experience_years);
+
+        const created = await this._apiRequest(API_MODULES[moduleName], {
+          method: 'POST',
+          body: payload
+        });
+        if (!this._store[moduleName]) this._store[moduleName] = [];
+        this._store[moduleName].unshift(JSON.parse(JSON.stringify(created)));
+        if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+          await this.getAll('animals');
+        }
+        return JSON.parse(JSON.stringify(created));
+      }
+
       if (!this._store[moduleName]) this._store[moduleName] = [];
       const pk = PRIMARY_KEYS[moduleName] || 'id';
       const maxId = this._store[moduleName].reduce((max, cur) => {
@@ -895,24 +1193,69 @@
       }, 0);
 
       const newRecord = Object.assign({}, itemData, { [pk]: maxId + 1 });
+      this._store[moduleName].unshift(newRecord);
 
       // Cross-module side effects
-      if (moduleName === 'adoptions') {
-        const animalId = Number(newRecord.animal_id);
-        const animal = this._store.animals.find(a => a.animal_id === animalId);
-        if (animal) {
-          if (newRecord.status === 'Completed') animal.adoption_status = 'Adopted';
-          else if (newRecord.status === 'Pending' || newRecord.status === 'Approved') animal.adoption_status = 'Pending';
-        }
+      if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+        this._syncAnimalStatus(newRecord.animal_id);
       }
 
-      this._store[moduleName].unshift(newRecord);
       this._persist();
       return JSON.parse(JSON.stringify(newRecord));
     }
 
-    // FUTURE: replace with fetch(`api/${moduleName}.php?action=update&id=${id}`, { method: 'POST', body: ... })
+    // Asynchronous update with Supabase client support
     async update(moduleName, id, itemData) {
+      if (moduleName === 'animals' && window.PAWS && window.PAWS.supabase && window.PAWS.isSupabaseConfigured) {
+        const payload = Object.assign({}, itemData);
+        delete payload.animal_id;
+        if (payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
+
+        const { data, error } = await window.PAWS.supabase
+          .from('animals')
+          .update(payload)
+          .eq('animal_id', Number(id))
+          .select()
+          .single();
+
+        if (error) {
+          throw new Error(`[Supabase Error] ${error.message}`);
+        }
+
+        if (data) {
+          const idx = (this._store.animals || []).findIndex(a => Number(a.animal_id) === Number(id));
+          if (idx >= 0) this._store.animals[idx] = data;
+          return data;
+        }
+      }
+
+      if (API_MODULES[moduleName]) {
+        const numId = Number(id);
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
+        const payload = Object.assign({}, itemData);
+        delete payload[pk];
+        if (moduleName === 'animals' && payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
+        if (payload.animal_id !== undefined && payload.animal_id !== '') payload.animal_id = Number(payload.animal_id);
+        if (payload.adopter_id !== undefined && payload.adopter_id !== '') payload.adopter_id = Number(payload.adopter_id);
+        if (payload.vet_id !== undefined && payload.vet_id !== '') payload.vet_id = Number(payload.vet_id);
+        if (payload.amount !== undefined && payload.amount !== '') payload.amount = Number(payload.amount);
+        if (payload.cost !== undefined && payload.cost !== '') payload.cost = Number(payload.cost);
+        if (payload.experience_years !== undefined && payload.experience_years !== '') payload.experience_years = Number(payload.experience_years);
+
+        const updated = await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`, {
+          method: 'PUT',
+          body: payload
+        });
+        if (!this._store[moduleName]) this._store[moduleName] = [];
+        const idx = this._store[moduleName].findIndex(r => Number(r[pk]) === numId);
+        if (idx >= 0) this._store[moduleName][idx] = JSON.parse(JSON.stringify(updated));
+        else this._store[moduleName].unshift(JSON.parse(JSON.stringify(updated)));
+        if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+          await this.getAll('animals');
+        }
+        return JSON.parse(JSON.stringify(updated));
+      }
+
       const list = this._store[moduleName] || [];
       const pk = PRIMARY_KEYS[moduleName] || 'id';
       const numId = Number(id);
@@ -920,25 +1263,63 @@
 
       if (index === -1) throw new Error(`Record #${id} not found.`);
 
+      const prev = list[index];
       const updated = Object.assign({}, list[index], itemData, { [pk]: list[index][pk] });
+      list[index] = updated;
 
-      if (moduleName === 'adoptions') {
-        const animalId = Number(updated.animal_id);
-        const animal = this._store.animals.find(a => a.animal_id === animalId);
-        if (animal) {
-          if (updated.status === 'Completed') animal.adoption_status = 'Adopted';
-          else if (updated.status === 'Pending' || updated.status === 'Approved') animal.adoption_status = 'Pending';
-          else if (updated.status === 'Rejected') animal.adoption_status = 'Available';
+      // Cross-module side effects
+      if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+        this._syncAnimalStatus(updated.animal_id);
+        if (Number(prev.animal_id) !== Number(updated.animal_id)) {
+          this._syncAnimalStatus(prev.animal_id);
         }
       }
 
-      list[index] = updated;
       this._persist();
       return JSON.parse(JSON.stringify(updated));
     }
 
-    // FUTURE: replace with fetch(`api/${moduleName}.php?action=delete&id=${id}`, { method: 'POST' })
+    // Asynchronous remove with Supabase client support
     async remove(moduleName, id) {
+      if (moduleName === 'animals' && window.PAWS && window.PAWS.supabase && window.PAWS.isSupabaseConfigured) {
+        const { error } = await window.PAWS.supabase
+          .from('animals')
+          .delete()
+          .eq('animal_id', Number(id));
+
+        if (error) {
+          if (error.code === '23503') {
+            throw new Error('Cannot delete animal: Active adoption or foster records exist (Foreign Key Constraint).');
+          }
+          throw new Error(`[Supabase Error] ${error.message}`);
+        }
+
+        const idx = (this._store.animals || []).findIndex(a => Number(a.animal_id) === Number(id));
+        if (idx >= 0) {
+          const removed = this._store.animals.splice(idx, 1)[0];
+          return removed;
+        }
+        return { animal_id: Number(id) };
+      }
+
+      if (API_MODULES[moduleName]) {
+        const numId = Number(id);
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
+        await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`, {
+          method: 'DELETE',
+          body: { [pk]: numId }
+        });
+        const idx = (this._store[moduleName] || []).findIndex(r => Number(r[pk]) === numId);
+        let removed = { [pk]: numId };
+        if (idx >= 0) {
+          removed = this._store[moduleName].splice(idx, 1)[0];
+        }
+        if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+          await this.getAll('animals');
+        }
+        return removed;
+      }
+
       const list = this._store[moduleName] || [];
       const pk = PRIMARY_KEYS[moduleName] || 'id';
       const numId = Number(id);
@@ -946,6 +1327,12 @@
 
       if (index === -1) throw new Error(`Record #${id} not found.`);
       const removed = list.splice(index, 1)[0];
+
+      // Revert side effects on deletion
+      if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+        this._syncAnimalStatus(removed.animal_id);
+      }
+
       this._persist();
       return JSON.parse(JSON.stringify(removed));
     }
@@ -1026,6 +1413,14 @@
     }
 
     show(title, message, type = 'info', duration = 3500) {
+      try {
+        const s = localStorage.getItem('paws_app_settings');
+        if (s) {
+          const p = JSON.parse(s);
+          if (p.toastEnabled === false) return;
+        }
+      } catch (e) {}
+
       this._ensureContainer();
       const toast = document.createElement('div');
       toast.className = `toast toast-${type}`;
@@ -1183,7 +1578,7 @@
           <button type="button" class="btn ${btnClass}" id="confirm-proceed-btn">${confirmText}</button>
         `;
 
-        PAWS.Modal.open({
+        const modalBackdrop = PAWS.Modal.open({
           title,
           content,
           footer,
@@ -1193,8 +1588,8 @@
           }
         });
 
-        const cancel = document.getElementById('confirm-cancel-btn');
-        const proceed = document.getElementById('confirm-proceed-btn');
+        const cancel = modalBackdrop ? modalBackdrop.querySelector('#confirm-cancel-btn') : document.getElementById('confirm-cancel-btn');
+        const proceed = modalBackdrop ? modalBackdrop.querySelector('#confirm-proceed-btn') : document.getElementById('confirm-proceed-btn');
 
         if (cancel) cancel.addEventListener('click', () => {
           if (!done) { done = true; PAWS.Modal.close(); resolve(false); }
@@ -1357,7 +1752,7 @@
       };
     }
 
-    renderAdoptionsChart(canvas, data = [4, 6, 8, 5, 9, 12, 10, 14, 11, 15, 18, 16]) {
+    renderAdoptionsChart(canvas, data = [4, 6, 8, 5, 9, 12, 10, 14, 11, 15, 18, 16], labels = ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct']) {
       if (!canvas || typeof Chart === 'undefined') return;
       if (this._instances.has(canvas)) this._instances.get(canvas).destroy();
 
@@ -1365,7 +1760,7 @@
       const chart = new Chart(canvas.getContext('2d'), {
         type: 'line',
         data: {
-          labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'],
+          labels,
           datasets: [{
             label: 'Completed Adoptions',
             data,
@@ -1444,6 +1839,16 @@
 
   PAWS.Charts = new ChartManager();
 
+  PAWS.escapeHtml = function(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  };
+
   /* ==========================================================================
      9. CRUD ENGINE (Generic Table & View System)
      ========================================================================== */
@@ -1471,27 +1876,72 @@
       this.currentView = this.config.defaultView;
       this.container = null;
 
+      let defaultPageSize = 8;
+      this.density = 'comfortable';
+      try {
+        const s = localStorage.getItem('paws_app_settings');
+        if (s) {
+          const p = JSON.parse(s);
+          if (p.rowsPerPage && Number(p.rowsPerPage) > 0) {
+            defaultPageSize = Number(p.rowsPerPage);
+          }
+          if (p.tableDensity === 'compact') {
+            this.density = 'compact';
+          }
+        }
+      } catch (e) {}
+
       this.pagination = new PAWS.Pagination({
-        pageSize: 8,
+        pageSize: defaultPageSize,
         currentPage: 1,
         totalItems: 0,
         onPageChange: () => this._renderData()
       });
     }
 
+    _escapeHTML(str) {
+      return PAWS.escapeHtml(str);
+    }
+
     async mount(containerId) {
       this.container = typeof containerId === 'string' ? document.getElementById(containerId) : containerId;
       if (!this.container) return;
-      await this.refresh();
-      this._renderFull();
+
+      const isApiMod = Boolean(API_MODULES[this.config.moduleKey]);
+      if (isApiMod && window.PAWS && window.PAWS.Session && !(window.PAWS.supabase && window.PAWS.isSupabaseConfigured)) {
+        const auth = await PAWS.Session.ensureAuth(true);
+        if (!auth) return;
+      }
+
+      if (isApiMod) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
+        if (lookups.length) {
+          await PAWS.DataService.preload(lookups);
+        }
+      }
+
+      try {
+        await this.refresh();
+        this._renderFull();
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : 'Could not load records.';
+        PAWS.Toast.error('Load Failed', msg);
+        this.container.innerHTML = `
+          <div class="card" style="padding: 36px; text-align: center;">
+            <i class="fa-solid fa-triangle-exclamation text-danger" style="font-size: 2rem; margin-bottom: 12px;"></i>
+            <h3 style="margin-bottom: 6px;">Unable to load ${this._escapeHTML(this.config.titlePlural)}</h3>
+            <p class="text-muted" style="margin-bottom: 0;">${this._escapeHTML(msg)}</p>
+          </div>
+        `;
+      }
     }
 
-    async refresh() {
+    async refresh(options = {}) {
       this.items = await PAWS.DataService.getAll(this.config.moduleKey);
-      this._applyFilterSort();
+      this._applyFilterSort(options);
     }
 
-    _applyFilterSort() {
+    _applyFilterSort(options = {}) {
       let res = [...this.items];
 
       if (this.searchTerm) {
@@ -1526,7 +1976,14 @@
 
       this.filteredItems = res;
       this.pagination.totalItems = res.length;
-      this.pagination.currentPage = 1;
+      if (options.resetPage === false) {
+        const maxPage = Math.max(1, Math.ceil(res.length / this.pagination.pageSize));
+        if (this.pagination.currentPage > maxPage) {
+          this.pagination.currentPage = maxPage;
+        }
+      } else {
+        this.pagination.currentPage = 1;
+      }
     }
 
     _renderFull() {
@@ -1647,7 +2104,7 @@
       } else {
         target.innerHTML = `
           <div class="table-responsive">
-            <table class="table">
+            <table class="table ${this.density === 'compact' ? 'table-compact' : ''}">
               <thead>
                 <tr>
                   ${this.config.columns.map(c => `
@@ -1702,16 +2159,17 @@
       const val = item[col.key];
       if (typeof col.render === 'function') return col.render(val, item, this);
       if (col.type === 'image') {
-        return `<img src="${val || '../assets/images/animal-placeholder.svg'}" class="table-thumbnail" onerror="this.src='../assets/images/animal-placeholder.svg';" />`;
+        const cleanUrl = this._escapeHTML(val || '../assets/images/animal-placeholder.svg');
+        return `<img src="${cleanUrl}" class="table-thumbnail" onerror="this.src='../assets/images/animal-placeholder.svg';" />`;
       }
       if (col.badgeType) {
-        const sLower = String(val || '').toLowerCase().replace(/[\s_]+/g, '-');
-        return `<span class="badge badge-${sLower}"><span class="badge-dot"></span>${val || ''}</span>`;
+        const sLower = this._escapeHTML(String(val || '').toLowerCase().replace(/[\s_]+/g, '-'));
+        return `<span class="badge badge-${sLower}"><span class="badge-dot"></span>${this._escapeHTML(val || '')}</span>`;
       }
       if (col.type === 'currency') {
         return `<strong>${PAWS.DataService.formatCurrency(val)}</strong>`;
       }
-      return val || '<span class="text-muted">&mdash;</span>';
+      return val != null && val !== '' ? this._escapeHTML(val) : '<span class="text-muted">&mdash;</span>';
     }
 
     _bindTableActions(target) {
@@ -1740,10 +2198,15 @@
     }
 
     async openAddModal() {
+      if (API_MODULES[this.config.moduleKey]) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
+        if (lookups.length) await PAWS.DataService.preload(lookups);
+      }
+
       const formHtml = this._buildForm({});
       const footer = `
         <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Cancel</button>
-        <button type="submit" form="crud-active-form" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
+        <button type="submit" form="crud-active-form" id="crud-submit-btn" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Entry</button>
       `;
 
       PAWS.Modal.open({
@@ -1754,10 +2217,17 @@
       });
 
       const form = document.getElementById('crud-active-form');
+      const submitBtn = document.getElementById('crud-submit-btn');
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const v = PAWS.FormValidator.validate(form, this.config.fields);
         if (!v.isValid) return;
+
+        const origHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+        }
 
         try {
           await PAWS.DataService.create(this.config.moduleKey, v.data);
@@ -1768,18 +2238,27 @@
           if (this.config.onAfterChange) this.config.onAfterChange();
         } catch (err) {
           PAWS.Toast.error('Failed', err.message);
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+          }
         }
       });
     }
 
     async openEditModal(id) {
+      if (API_MODULES[this.config.moduleKey]) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
+        if (lookups.length) await PAWS.DataService.preload(lookups);
+      }
+
       const record = await PAWS.DataService.getById(this.config.moduleKey, id);
       if (!record) return;
 
       const formHtml = this._buildForm(record);
       const footer = `
         <button type="button" class="btn btn-secondary" onclick="PAWS.Modal.close()">Cancel</button>
-        <button type="submit" form="crud-active-form" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Update Changes</button>
+        <button type="submit" form="crud-active-form" id="crud-submit-btn" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Update Changes</button>
       `;
 
       PAWS.Modal.open({
@@ -1790,25 +2269,41 @@
       });
 
       const form = document.getElementById('crud-active-form');
+      const submitBtn = document.getElementById('crud-submit-btn');
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const v = PAWS.FormValidator.validate(form, this.config.fields);
         if (!v.isValid) return;
 
+        const origHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Updating...';
+        }
+
         try {
           await PAWS.DataService.update(this.config.moduleKey, id, v.data);
           PAWS.Toast.success('Updated', `${this.config.title} #${id} updated.`);
           PAWS.Modal.close();
-          await this.refresh();
+          await this.refresh({ resetPage: false });
           this._renderData();
           if (this.config.onAfterChange) this.config.onAfterChange();
         } catch (err) {
           PAWS.Toast.error('Failed', err.message);
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+          }
         }
       });
     }
 
     async openDetailModal(id) {
+      if (API_MODULES[this.config.moduleKey]) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
+        if (lookups.length) await PAWS.DataService.preload(lookups);
+      }
+
       const record = await PAWS.DataService.getById(this.config.moduleKey, id);
       if (!record) return;
 
@@ -1818,10 +2313,12 @@
         if (f.lookupModule) val = PAWS.DataService.resolveForeignKey(f.lookupModule, val);
         else if (f.name === 'amount' || f.name === 'cost') val = PAWS.DataService.formatCurrency(val);
 
+        const displayVal = val != null && val !== '' ? this._escapeHTML(val) : '<span class="text-muted">Not specified</span>';
+
         rows += `
           <div class="detail-item ${f.type === 'textarea' ? 'col-span-2' : ''}">
-            <div class="detail-label">${f.label}</div>
-            <div class="detail-value">${val || '<span class="text-muted">Not specified</span>'}</div>
+            <div class="detail-label">${this._escapeHTML(f.label)}</div>
+            <div class="detail-value">${displayVal}</div>
           </div>
         `;
       }
@@ -1830,7 +2327,7 @@
         <div style="display: flex; flex-direction: column; gap: 16px;">
           ${record.photo_url ? `
             <div style="height: 220px; border-radius: 12px; overflow: hidden; background: #eee;">
-              <img src="${record.photo_url}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='../assets/images/animal-placeholder.svg';" />
+              <img src="${this._escapeHTML(record.photo_url)}" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.src='../assets/images/animal-placeholder.svg';" />
             </div>
           ` : ''}
           <div class="detail-grid">
@@ -1875,7 +2372,7 @@
         try {
           await PAWS.DataService.remove(this.config.moduleKey, id);
           PAWS.Toast.success('Deleted', `${this.config.title} removed.`);
-          await this.refresh();
+          await this.refresh({ resetPage: false });
           this._renderData();
           if (this.config.onAfterChange) this.config.onAfterChange();
         } catch (err) {
@@ -1904,14 +2401,14 @@
               ${opts.map(o => {
                 const ov = typeof o === 'object' ? o.value : o;
                 const ol = typeof o === 'object' ? o.label : o;
-                return `<option value="${ov}" ${String(ov) === String(val) ? 'selected' : ''}>${ol}</option>`;
+                return `<option value="${this._escapeHTML(ov)}" ${String(ov) === String(val) ? 'selected' : ''}>${this._escapeHTML(ol)}</option>`;
               }).join('')}
             </select>
           `;
         } else if (f.type === 'textarea') {
-          control = `<textarea name="${f.name}" class="form-textarea" rows="3" placeholder="${f.placeholder || ''}" ${f.required ? 'required' : ''}>${val}</textarea>`;
+          control = `<textarea name="${f.name}" class="form-textarea" rows="3" placeholder="${this._escapeHTML(f.placeholder || '')}" ${f.required ? 'required' : ''}>${this._escapeHTML(val)}</textarea>`;
         } else {
-          control = `<input type="${f.type || 'text'}" name="${f.name}" class="form-control" value="${val}" placeholder="${f.placeholder || ''}" ${f.required ? 'required' : ''} />`;
+          control = `<input type="${f.type || 'text'}" name="${f.name}" class="form-control" value="${this._escapeHTML(val)}" placeholder="${this._escapeHTML(f.placeholder || '')}" ${f.required ? 'required' : ''} />`;
         }
 
         inputs += `
@@ -1977,13 +2474,19 @@
       const backdrop = document.querySelector('.drawer-backdrop');
 
       if (toggle && sidebar && backdrop) {
+        const closeDrawer = () => {
+          sidebar.classList.remove('open');
+          backdrop.classList.remove('active');
+        };
         toggle.addEventListener('click', () => {
           sidebar.classList.toggle('open');
           backdrop.classList.toggle('active');
         });
-        backdrop.addEventListener('click', () => {
-          sidebar.classList.remove('open');
-          backdrop.classList.remove('active');
+        backdrop.addEventListener('click', closeDrawer);
+        document.addEventListener('keydown', (e) => {
+          if ((e.key === 'Escape' || e.key === 'Esc') && sidebar.classList.contains('open')) {
+            closeDrawer();
+          }
         });
       }
 
@@ -2015,6 +2518,22 @@
         if (profDrop) profDrop.classList.remove('active');
         if (notifDrop) notifDrop.classList.remove('active');
       });
+
+      // Bind Sign Out actions to PHP Session Logout (or Supabase Auth if active)
+      const logoutLinks = document.querySelectorAll('a[href$="login.html"].sidebar-logout, a[href$="login.html"].dropdown-item');
+      logoutLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          if (window.PAWS && window.PAWS.Auth) {
+            e.preventDefault();
+            window.PAWS.Auth.signOut();
+            return;
+          }
+          if (window.PAWS && window.PAWS.Session && window.PAWS.Session.user) {
+            e.preventDefault();
+            window.PAWS.Session.logout();
+          }
+        });
+      });
     }
   }
 
@@ -2022,6 +2541,48 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     PAWS.App.init();
+
+    // Enforce PHP session guard on all migrated API module pages & dashboard (M4-M7)
+    const isApiPage = Boolean(
+      document.getElementById('dashboard-stats-container') ||
+      document.getElementById('animals-module-target') ||
+      document.getElementById('adopters-module-target') ||
+      document.getElementById('adoptions-module-target') ||
+      document.getElementById('foster-care-module-target') ||
+      document.getElementById('donations-module-target') ||
+      document.getElementById('veterinarians-module-target') ||
+      document.getElementById('medical-records-module-target') ||
+      document.getElementById('staff-module-target') ||
+      document.getElementById('volunteers-module-target')
+    );
+    if (isApiPage && window.PAWS && window.PAWS.Session) {
+      window.PAWS.Session.ensureAuth(true).then(data => {
+        if (data && data.user) {
+          const nameEl = document.querySelector('.profile-name');
+          const roleEl = document.querySelector('.profile-role');
+          if (nameEl) nameEl.textContent = data.user.full_name || data.user.email;
+          if (roleEl) roleEl.textContent = data.user.role ? data.user.role.charAt(0).toUpperCase() + data.user.role.slice(1) : 'Staff';
+        }
+      });
+    }
+
+    // Check authentication guard on admin views (except login.html) when Supabase Auth is loaded
+    const isLoginPage = window.location.pathname.endsWith('login.html');
+    if (!isLoginPage && window.PAWS && window.PAWS.Auth) {
+      window.PAWS.Auth.requireAuth().then(allowed => {
+        if (allowed) {
+          // Hydrate user profile in header if present
+          window.PAWS.Auth.getUser().then(user => {
+            if (user) {
+              const nameEl = document.querySelector('.profile-name');
+              const roleEl = document.querySelector('.profile-role');
+              if (nameEl) nameEl.textContent = (user.user_metadata && user.user_metadata.full_name) || user.email.split('@')[0];
+              if (roleEl) roleEl.textContent = 'Administrator';
+            }
+          });
+        }
+      });
+    }
   });
 
 })(window);

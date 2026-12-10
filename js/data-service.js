@@ -111,6 +111,41 @@ class DataServiceEngine {
     return item ? JSON.parse(JSON.stringify(item)) : null;
   }
 
+  _syncAnimalStatus(animalId) {
+    if (!animalId) return;
+    const numId = Number(animalId);
+    const animal = (this._store.animals || []).find(a => Number(a.animal_id) === numId);
+    if (!animal) return;
+
+    const hasCompleted = (this._store.adoptions || []).some(
+      a => Number(a.animal_id) === numId && a.status === 'Completed'
+    );
+    if (hasCompleted) {
+      animal.adoption_status = 'Adopted';
+      return;
+    }
+
+    const hasFoster = (this._store.foster_care || []).some(
+      f => Number(f.animal_id) === numId && (f.status === 'Active' || f.status === 'Overdue')
+    );
+    if (hasFoster) {
+      animal.adoption_status = 'In Foster';
+      return;
+    }
+
+    const hasPendingOrApproved = (this._store.adoptions || []).some(
+      a => Number(a.animal_id) === numId && (a.status === 'Pending' || a.status === 'Approved')
+    );
+    if (hasPendingOrApproved) {
+      animal.adoption_status = 'Pending';
+      return;
+    }
+
+    if (animal.adoption_status === 'Adopted' || animal.adoption_status === 'In Foster' || animal.adoption_status === 'Pending') {
+      animal.adoption_status = 'Available';
+    }
+  }
+
   /**
    * Create a new record in the in-memory dataset
    * 
@@ -140,30 +175,13 @@ class DataServiceEngine {
       [pk]: maxId + 1
     };
 
-    // If an adoption is created with status Completed, update animal status to Adopted
-    if (moduleName === 'adoptions') {
-      const animalId = Number(newRecord.animal_id);
-      if (newRecord.status === 'Completed') {
-        const animal = this._store.animals.find(a => a.animal_id === animalId);
-        if (animal) animal.adoption_status = 'Adopted';
-      } else if (newRecord.status === 'Pending' || newRecord.status === 'Approved') {
-        const animal = this._store.animals.find(a => a.animal_id === animalId);
-        if (animal && animal.adoption_status === 'Available') {
-          animal.adoption_status = 'Pending';
-        }
-      }
-    }
-
-    // If foster care placement created, update animal status to 'In Foster'
-    if (moduleName === 'foster_care') {
-      const animalId = Number(newRecord.animal_id);
-      if (newRecord.status === 'Active' || newRecord.status === 'Overdue') {
-        const animal = this._store.animals.find(a => a.animal_id === animalId);
-        if (animal) animal.adoption_status = 'In Foster';
-      }
-    }
-
     this._store[moduleName].unshift(newRecord);
+
+    // Cross-module side effects
+    if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+      this._syncAnimalStatus(newRecord.animal_id);
+    }
+
     this._persist();
     return JSON.parse(JSON.stringify(newRecord));
   }
@@ -190,46 +208,22 @@ class DataServiceEngine {
       throw new Error(`Record with ${pk}=${id} not found in ${moduleName}`);
     }
 
+    const prev = list[index];
     const updated = {
       ...list[index],
       ...itemData,
       [pk]: list[index][pk] // Preserve primary key
     };
+    list[index] = updated;
 
     // Synchronize cross-module side effects
-    if (moduleName === 'adoptions') {
-      const animalId = Number(updated.animal_id);
-      const animal = this._store.animals.find(a => a.animal_id === animalId);
-      if (animal) {
-        if (updated.status === 'Completed') {
-          animal.adoption_status = 'Adopted';
-        } else if (updated.status === 'Pending' || updated.status === 'Approved') {
-          animal.adoption_status = 'Pending';
-        } else if (updated.status === 'Rejected') {
-          // Check if any other active adoptions exist
-          const otherPending = this._store.adoptions.some(
-            a => a.animal_id === animalId && a.adoption_id !== updated.adoption_id && (a.status === 'Pending' || a.status === 'Approved')
-          );
-          if (!otherPending && animal.adoption_status === 'Pending') {
-            animal.adoption_status = 'Available';
-          }
-        }
+    if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+      this._syncAnimalStatus(updated.animal_id);
+      if (Number(prev.animal_id) !== Number(updated.animal_id)) {
+        this._syncAnimalStatus(prev.animal_id);
       }
     }
 
-    if (moduleName === 'foster_care') {
-      const animalId = Number(updated.animal_id);
-      const animal = this._store.animals.find(a => a.animal_id === animalId);
-      if (animal) {
-        if (updated.status === 'Returned' && animal.adoption_status === 'In Foster') {
-          animal.adoption_status = 'Available';
-        } else if (updated.status === 'Active' || updated.status === 'Overdue') {
-          animal.adoption_status = 'In Foster';
-        }
-      }
-    }
-
-    list[index] = updated;
     this._persist();
     return JSON.parse(JSON.stringify(updated));
   }
@@ -253,6 +247,12 @@ class DataServiceEngine {
     }
 
     const removedItem = list.splice(index, 1)[0];
+
+    // Revert side effects on deletion
+    if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+      this._syncAnimalStatus(removedItem.animal_id);
+    }
+
     this._persist();
     return JSON.parse(JSON.stringify(removedItem));
   }

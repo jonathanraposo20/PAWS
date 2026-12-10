@@ -64,7 +64,7 @@ class ConfirmService {
         <button type="button" class="btn ${confirmBtnClass}" id="confirm-proceed-btn">${this._escapeHTML(confirmText)}</button>
       `;
 
-      Modal.open({
+      const modalBackdrop = Modal.open({
         title,
         content,
         footer,
@@ -77,7 +77,7 @@ class ConfirmService {
         }
       });
 
-      const modalEl = document.querySelector('.modal-backdrop.active');
+      const modalEl = modalBackdrop || document.querySelector('.modal-backdrop');
       if (modalEl) {
         const cancelBtn = modalEl.querySelector('#confirm-cancel-btn');
         const proceedBtn = modalEl.querySelector('#confirm-proceed-btn');

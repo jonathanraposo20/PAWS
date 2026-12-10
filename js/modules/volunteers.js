@@ -8,6 +8,21 @@
 
   const PAWS = window.PAWS || {};
 
+  const RESPONSIBILITIES = [
+    'Dog Walking & Socialisation',
+    'Social Media & Pet Photography',
+    'Adoption Drive Event Support',
+    'Rescue Ambulance Volunteer',
+    'Kitten & Puppy Feeding Assistant',
+    'Shelter Bathing & Grooming Sessions',
+    'Foster Home Verification Visits',
+    'Website & Content Updates',
+    'Shelter Garden & Enrichment Crafting',
+    'Dog Walking & Agility Training',
+    'Donation Campaign Outreach',
+    'Event Logistical Setup'
+  ];
+
   PAWS.VolunteersConfig = {
     moduleKey: 'volunteers',
     title: 'Volunteer',
@@ -17,7 +32,7 @@
     viewModes: ['table', 'cards'],
     defaultView: 'table',
     columns: [
-      { key: 'volunteer_id', label: 'Vol ID', sortable: true, render: (val) => `#${val}` },
+      { key: 'volunteer_id', label: 'Vol ID', sortable: true, render: (val) => `#${PAWS.escapeHtml(val)}` },
       { key: 'name', label: 'Volunteer Name', sortable: true },
       { key: 'assigned_responsibility', label: 'Assigned Responsibility', sortable: true },
       { key: 'availability', label: 'Weekly Availability', sortable: false },
@@ -38,20 +53,7 @@
         label: 'Core Responsibility', 
         type: 'select', 
         required: true,
-        options: [
-          'Dog Walking & Socialisation',
-          'Social Media & Pet Photography',
-          'Adoption Drive Event Support',
-          'Rescue Ambulance Volunteer',
-          'Kitten & Puppy Feeding Assistant',
-          'Shelter Bathing & Grooming Sessions',
-          'Foster Home Verification Visits',
-          'Website & Content Updates',
-          'Shelter Garden & Enrichment Crafting',
-          'Dog Walking & Agility Training',
-          'Donation Campaign Outreach',
-          'Event Logistical Setup'
-        ]
+        options: RESPONSIBILITIES
       },
       { 
         name: 'availability', 
@@ -84,13 +86,7 @@
       {
         key: 'assigned_responsibility',
         label: 'Responsibility',
-        options: [
-          'Dog Walking & Socialisation',
-          'Social Media & Pet Photography',
-          'Adoption Drive Event Support',
-          'Rescue Ambulance Volunteer',
-          'Shelter Bathing & Grooming Sessions'
-        ]
+        options: RESPONSIBILITIES
       },
       {
         key: 'status',
@@ -98,7 +94,8 @@
         options: ['Active', 'Inactive']
       }
     ],
-    renderCard: (vol) => {
+    renderCard: (vol, engine) => {
+      const esc = (v) => (engine ? engine._escapeHTML(v) : (PAWS.escapeHtml ? PAWS.escapeHtml(v) : v));
       const isActive = vol.status === 'Active';
       return `
         <div class="card" style="padding: 20px; display: flex; flex-direction: column; justify-content: space-between;">
@@ -109,34 +106,34 @@
                   <i class="fa-solid fa-hands-holding-child"></i>
                 </div>
                 <div>
-                  <h4 style="margin: 0; font-size: 15px; font-weight: 700;">${vol.name}</h4>
-                  <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${vol.availability}</span>
+                  <h4 style="margin: 0; font-size: 15px; font-weight: 700;">${esc(vol.name)}</h4>
+                  <span style="font-size: 12px; color: var(--text-muted);"><i class="fa-regular fa-clock"></i> ${esc(vol.availability)}</span>
                 </div>
               </div>
               <span class="badge ${isActive ? 'badge-success' : 'badge-neutral'}">
-                <span class="badge-dot"></span>${vol.status}
+                <span class="badge-dot"></span>${esc(vol.status)}
               </span>
             </div>
 
             <div style="margin: 10px 0;">
-              <span class="badge badge-info">${vol.assigned_responsibility}</span>
+              <span class="badge badge-info">${esc(vol.assigned_responsibility)}</span>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-muted); margin: 12px 0;">
-              <div><i class="fa-solid fa-phone" style="width: 18px;"></i> ${vol.phone}</div>
-              <div><i class="fa-regular fa-envelope" style="width: 18px;"></i> ${vol.email}</div>
-              <div><i class="fa-regular fa-calendar-check" style="width: 18px;"></i> Joined: ${vol.joining_date}</div>
+              <div><i class="fa-solid fa-phone" style="width: 18px;"></i> ${esc(vol.phone)}</div>
+              <div><i class="fa-regular fa-envelope" style="width: 18px;"></i> ${esc(vol.email)}</div>
+              <div><i class="fa-regular fa-calendar-check" style="width: 18px;"></i> Joined: ${esc(vol.joining_date)}</div>
             </div>
           </div>
 
           <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
-            <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${vol.volunteer_id}" title="View Details">
+            <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${esc(vol.volunteer_id)}" title="View Details">
               <i class="fa-regular fa-eye"></i> View
             </button>
-            <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${vol.volunteer_id}" title="Edit Volunteer">
+            <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${esc(vol.volunteer_id)}" title="Edit Volunteer">
               <i class="fa-regular fa-pen-to-square"></i> Edit
             </button>
-            <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${vol.volunteer_id}" title="Delete Volunteer">
+            <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${esc(vol.volunteer_id)}" title="Delete Volunteer">
               <i class="fa-regular fa-trash-can text-danger"></i>
             </button>
           </div>

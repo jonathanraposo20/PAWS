@@ -25,7 +25,7 @@
         key: 'donation_type', 
         label: 'Fund Allocation', 
         sortable: true,
-        render: (val) => `<span class="badge badge-info">${val}</span>`
+        render: (val) => `<span class="badge badge-info">${PAWS.escapeHtml(val)}</span>`
       },
       { key: 'date', label: 'Date Received', sortable: true }
     ],
@@ -73,14 +73,16 @@
     onAfterChange: () => {
       if (PAWS.DonationsModule) PAWS.DonationsModule.renderSummaryCards();
     },
-    renderCard: (item) => {
+    renderCard: (item, engine) => {
+      const esc = (s) => (engine && engine._escapeHTML ? engine._escapeHTML(s) : PAWS.escapeHtml(s));
+      const rNum = item.receipt_number ? esc(item.receipt_number) : 'RECEIPT #' + esc(item.donation_id);
       return `
         <div class="card" style="padding: 18px; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
             <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 12px;">
               <div>
-                <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">${item.receipt_number || 'RECEIPT #' + item.donation_id}</span>
-                <h4 style="margin: 4px 0 0; font-size: 16px; font-weight: 700;">${item.donor_name}</h4>
+                <span style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">${rNum}</span>
+                <h4 style="margin: 4px 0 0; font-size: 16px; font-weight: 700;">${esc(item.donor_name)}</h4>
               </div>
               <div style="font-size: 17px; font-weight: 800; color: var(--success-600);">
                 ${PAWS.DataService.formatCurrency(item.amount)}
@@ -88,25 +90,25 @@
             </div>
 
             <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;">
-              <span class="badge badge-info">${item.donation_type}</span>
-              <span class="badge badge-neutral"><i class="fa-solid fa-credit-card"></i> ${item.payment_method}</span>
+              <span class="badge badge-info">${esc(item.donation_type)}</span>
+              <span class="badge badge-neutral"><i class="fa-solid fa-credit-card"></i> ${esc(item.payment_method)}</span>
             </div>
 
             <div style="font-size: 12.5px; color: var(--text-muted); margin-bottom: 12px;">
-              <div><i class="fa-regular fa-calendar"></i> ${item.date}</div>
-              ${item.email ? `<div><i class="fa-regular fa-envelope"></i> ${item.email}</div>` : ''}
-              ${item.notes ? `<div style="margin-top: 6px; font-style: italic;">"${item.notes}"</div>` : ''}
+              <div><i class="fa-regular fa-calendar"></i> ${esc(item.date)}</div>
+              ${item.email ? `<div><i class="fa-regular fa-envelope"></i> ${esc(item.email)}</div>` : ''}
+              ${item.notes ? `<div style="margin-top: 6px; font-style: italic;">"${esc(item.notes)}"</div>` : ''}
             </div>
           </div>
 
           <div style="display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid var(--border-color); padding-top: 12px;">
-            <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${item.donation_id}" title="View Details">
+            <button type="button" class="btn btn-secondary btn-sm action-btn view" data-id="${esc(item.donation_id)}" title="View Details">
               <i class="fa-regular fa-eye"></i> View
             </button>
-            <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${item.donation_id}" title="Edit Donation">
+            <button type="button" class="btn btn-secondary btn-sm action-btn edit" data-id="${esc(item.donation_id)}" title="Edit Donation">
               <i class="fa-regular fa-pen-to-square"></i> Edit
             </button>
-            <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${item.donation_id}" title="Delete Donation">
+            <button type="button" class="btn btn-secondary btn-sm action-btn delete" data-id="${esc(item.donation_id)}" title="Delete Donation">
               <i class="fa-regular fa-trash-can text-danger"></i>
             </button>
           </div>
@@ -132,12 +134,12 @@
       const items = this.items || PAWS.DataService.getAllSync('donations');
       const totalCollected = items.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
       
-      const currentMonthPrefix = new Date().toISOString().slice(0, 7);
-      const thisMonthDonations = items.filter(d => d.date && d.date.startsWith(currentMonthPrefix));
+      const currentMonthPrefix = new Date().toLocaleDateString('en-CA').slice(0, 7);
+      const thisMonthDonations = items.filter(d => d.date && String(d.date).startsWith(currentMonthPrefix));
       const thisMonthTotal = thisMonthDonations.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
 
       const avgDonation = items.length > 0 ? Math.round(totalCollected / items.length) : 0;
-      const uniqueDonors = new Set(items.map(d => (d.donor_name || '').trim().toLowerCase())).size;
+      const uniqueDonors = new Set(items.map(d => String(d.donor_name || '').trim().toLowerCase()).filter(Boolean)).size;
 
       summaryTarget.innerHTML = `
         <div class="stat-card">
