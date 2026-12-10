@@ -1,10 +1,38 @@
 /**
  * PAWS - Animal Adoption & Maintenance Management System
- * Login Controller (Standard Script, Zero CORS)
+ * Login Controller (PHP Session Authentication)
  */
 
 (function() {
+  'use strict';
+
+  function notifyError(title, message) {
+    if (window.PAWS && window.PAWS.Toast) {
+      window.PAWS.Toast.error(title, message);
+    }
+  }
+
+  async function checkExistingSession() {
+    try {
+      const res = await fetch('api/auth/me.php', {
+        method: 'GET',
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json' }
+      });
+      if (res.ok) {
+        const payload = await res.json();
+        if (payload && payload.success && payload.data && payload.data.user) {
+          window.location.href = 'index.html';
+        }
+      }
+    } catch (e) {
+      // Not authenticated or offline; stay on login page
+    }
+  }
+
   function initLogin() {
+    checkExistingSession();
+
     // Password reveal toggle
     const toggleBtn = document.getElementById('password-toggle-btn');
     const passwordInput = document.getElementById('password-input');
@@ -13,51 +41,93 @@
       toggleBtn.addEventListener('click', () => {
         const isPass = passwordInput.getAttribute('type') === 'password';
         passwordInput.setAttribute('type', isPass ? 'text' : 'password');
-        toggleBtn.innerHTML = isPass ? '<i class="fa-regular fa-eye-slash"></i>' : '<i class="fa-regular fa-eye"></i>';
+        toggleBtn.innerHTML = isPass
+          ? '<i class="fa-regular fa-eye-slash"></i>'
+          : '<i class="fa-regular fa-eye"></i>';
       });
     }
 
-    // Direct Quick Demo Admin Login Button
-    const demoBtn = document.getElementById('demo-admin-login-btn');
-    if (demoBtn) {
-      demoBtn.addEventListener('click', () => {
-        if (window.PAWS && window.PAWS.Toast) {
-          PAWS.Toast.success('Welcome Back', 'Logging in as Demo Administrator...');
-        }
-        setTimeout(() => {
-          window.location.href = 'index.html';
-        }, 300);
-      });
-    }
-
-    // Login Form Submit
+    // Login Form Submit -> POST api/auth/login.php
     const form = document.getElementById('login-form');
-    if (form) {
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const user = document.getElementById('username-input');
-        const pass = document.getElementById('password-input');
+    const submitBtn = document.getElementById('login-submit-btn');
 
-        if (!user.value.trim() || !pass.value.trim()) {
-          alert('Please enter username/email and password.');
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const emailInput = document.getElementById('username-input');
+        const email = emailInput ? emailInput.value.trim() : '';
+        const password = passwordInput ? passwordInput.value : '';
+
+        if (!email || !password) {
+          notifyError('Missing Credentials', 'Please enter both your email address and password.');
+          if (!email && emailInput) emailInput.focus();
+          else if (passwordInput) passwordInput.focus();
           return;
         }
 
-        if (window.PAWS && window.PAWS.Toast) {
-          PAWS.Toast.success('Authentication Passed', 'Redirecting to Dashboard...');
+        const origHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Signing in...';
         }
-        setTimeout(() => {
-          window.location.href = 'index.html';
-        }, 300);
+
+        try {
+          const res = await fetch('api/auth/login.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({ email, password })
+          });
+
+          let payload = null;
+          try {
+            payload = await res.json();
+          } catch (parseErr) {
+            payload = null;
+          }
+
+          if (!res.ok || !payload || !payload.success) {
+            const msg = (payload && payload.message) ? payload.message : 'Unable to sign in. Please check your credentials.';
+            notifyError('Authentication Failed', msg);
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.innerHTML = origHtml;
+            }
+            return;
+          }
+
+          if (window.PAWS && window.PAWS.Toast) {
+            window.PAWS.Toast.success('Welcome Back', 'Redirecting to Dashboard...');
+          }
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 250);
+        } catch (err) {
+          notifyError('Connection Error', 'Could not reach authentication server. Ensure Apache and MySQL are running in XAMPP.');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = origHtml;
+          }
+        }
       });
     }
 
-    // Forgot password demo modal
+    // Forgot password info modal
     const forgot = document.getElementById('forgot-password-link');
     if (forgot) {
       forgot.addEventListener('click', (e) => {
         e.preventDefault();
-        alert('Demo Mode: In the future PHP backend, this will email a secure password reset link to your registered email address.');
+        if (window.PAWS && window.PAWS.Modal) {
+          window.PAWS.Modal.open({
+            title: 'Password Reset',
+            content: '<p style="margin:0; line-height:1.6;">Please contact your PAWS Shelter Administrator to reset your account password or update your user status in the database.</p>',
+            footer: '<button type="button" class="btn btn-primary" onclick="PAWS.Modal.close()">OK</button>',
+            size: 'sm'
+          });
+        }
       });
     }
   }

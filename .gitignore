@@ -1,0 +1,11 @@
+# Playwright CLI output (may contain credentials)
+.playwright-cli/
+
+# Secrets & local environment configuration
+config/database.php
+.env
+.env.local
+.env.*.local
+
+# Local dev dependencies
+node_modules/

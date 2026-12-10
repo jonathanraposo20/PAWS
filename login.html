@@ -8,11 +8,17 @@
   <script>
     (function() {
       try {
-        const s = localStorage.getItem('paws_app_settings');
-        let t = 'light';
-        if (s && JSON.parse(s).theme === 'dark') t = 'dark';
-        else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'dark';
-        document.documentElement.setAttribute('data-theme', t);
+        const prefs = localStorage.getItem('paws_app_settings');
+        let theme = 'light';
+        if (prefs) {
+          const p = JSON.parse(prefs);
+          if (p.theme === 'dark' || (p.theme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            theme = 'dark';
+          }
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
       } catch(e) {}
     })();
   </script>
@@ -37,22 +43,22 @@
       <p class="login-subtitle">Animal Adoption &amp; Maintenance Management</p>
     </div>
 
-    <form id="login-form" class="login-form" action="index.html" method="GET">
+    <form id="login-form" class="login-form" novalidate>
       
-      <!-- Demo Notice -->
+      <!-- Portal Notice -->
       <div class="login-demo-notice">
-        <i class="fa-solid fa-circle-info" style="font-size: 1.15rem; margin-top: 1px;"></i>
+        <i class="fa-solid fa-shield-halved" style="font-size: 1.15rem; margin-top: 1px;"></i>
         <div>
-          <strong>Demo Mode Active:</strong> In-memory session prototype. No real authentication or server database connected. Click the Demo button or enter credentials.
+          <strong>Authenticated Access:</strong> Sign in with your registered PAWS shelter account to manage records.
         </div>
       </div>
 
       <div class="form-group">
         <label for="username-input" class="form-label">
-          Username or Email <span class="required">*</span>
+          Email Address <span class="required">*</span>
         </label>
-        <input type="text" id="username-input" name="username" class="form-control" 
-               placeholder="admin@paws-shelter.org" value="admin@paws-shelter.org" required />
+        <input type="email" id="username-input" name="email" class="form-control" 
+               placeholder="admin@paws-shelter.org" autocomplete="username" required />
       </div>
 
       <div class="form-group">
@@ -64,7 +70,7 @@
         </div>
         <div class="password-input-wrap">
           <input type="password" id="password-input" name="password" class="form-control" 
-                 value="admin123" required />
+                 placeholder="Enter your password" autocomplete="current-password" required />
           <button type="button" id="password-toggle-btn" class="password-toggle-btn" aria-label="Toggle password visibility">
             <i class="fa-regular fa-eye"></i>
           </button>
@@ -78,12 +84,8 @@
         </label>
       </div>
 
-      <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
+      <button type="submit" id="login-submit-btn" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 8px;">
         <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
-      </button>
-
-      <button type="button" id="demo-admin-login-btn" class="btn btn-secondary" style="width: 100%; border: 1px solid var(--border-color);">
-        <i class="fa-solid fa-wand-magic-sparkles text-primary"></i> Continue as Demo Administrator
       </button>
 
       <div style="text-align: center; margin-top: 8px; font-size: 12px; color: var(--text-muted);">
