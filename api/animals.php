@@ -216,6 +216,17 @@ if ($method === 'GET') {
             $items[] = format_animal_row($row);
         }
         $stmt->close();
+
+        // Count all matching records independently of the current page.
+        $countSql = "SELECT COUNT(*) AS total FROM animals {$whereSql}";
+        $countStmt = $conn->prepare($countSql);
+        if ($types !== '') {
+            $countStmt->bind_param($types, ...$params);
+        }
+        $countStmt->execute();
+        $countRow = $countStmt->get_result()->fetch_assoc();
+        $total = (int)($countRow['total'] ?? 0);
+        $countStmt->close();
     } catch (mysqli_sql_exception $e) {
         error_log('[PAWS Animals LIST] ' . $e->getMessage());
         json_error('Failed to retrieve animals.', 500);
@@ -224,7 +235,7 @@ if ($method === 'GET') {
 
     json_success([
         'items' => $items,
-        'total' => count($items),
+        'total' => $total,
     ], 'Animals retrieved.', 200);
 }
 
