@@ -831,6 +831,12 @@
 
   const STORAGE_SESSION_KEY = 'paws_in_memory_session_store_v2';
 
+  const API_MODULES = {
+    animals: 'api/animals.php',
+    adoptions: 'api/adoptions.php',
+    foster_care: 'api/foster-care.php'
+  };
+
   function getApiRoot() {
     return window.location.pathname.includes('/pages/') ? '../' : '';
   }
@@ -1020,10 +1026,10 @@
         }
       }
 
-      if (moduleName === 'animals') {
-        const data = await this._apiRequest('api/animals.php');
+      if (API_MODULES[moduleName]) {
+        const data = await this._apiRequest(API_MODULES[moduleName]);
         const list = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : []);
-        this._store.animals = JSON.parse(JSON.stringify(list));
+        this._store[moduleName] = JSON.parse(JSON.stringify(list));
         return JSON.parse(JSON.stringify(list));
       }
 
@@ -1060,14 +1066,15 @@
         }
       }
 
-      if (moduleName === 'animals') {
+      if (API_MODULES[moduleName]) {
         const numId = Number(id);
-        const data = await this._apiRequest(`api/animals.php?id=${encodeURIComponent(numId)}`);
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
+        const data = await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`);
         if (data) {
-          if (!this._store.animals) this._store.animals = [];
-          const idx = this._store.animals.findIndex(a => Number(a.animal_id) === numId);
-          if (idx >= 0) this._store.animals[idx] = JSON.parse(JSON.stringify(data));
-          else this._store.animals.push(JSON.parse(JSON.stringify(data)));
+          if (!this._store[moduleName]) this._store[moduleName] = [];
+          const idx = this._store[moduleName].findIndex(r => Number(r[pk]) === numId);
+          if (idx >= 0) this._store[moduleName][idx] = JSON.parse(JSON.stringify(data));
+          else this._store[moduleName].push(JSON.parse(JSON.stringify(data)));
         }
         return data ? JSON.parse(JSON.stringify(data)) : null;
       }
@@ -1144,16 +1151,23 @@
         }
       }
 
-      if (moduleName === 'animals') {
+      if (API_MODULES[moduleName]) {
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
         const payload = Object.assign({}, itemData);
-        delete payload.animal_id;
-        if (payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
-        const created = await this._apiRequest('api/animals.php', {
+        delete payload[pk];
+        if (moduleName === 'animals' && payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
+        if (payload.animal_id !== undefined && payload.animal_id !== '') payload.animal_id = Number(payload.animal_id);
+        if (payload.adopter_id !== undefined && payload.adopter_id !== '') payload.adopter_id = Number(payload.adopter_id);
+
+        const created = await this._apiRequest(API_MODULES[moduleName], {
           method: 'POST',
           body: payload
         });
-        if (!this._store.animals) this._store.animals = [];
-        this._store.animals.unshift(JSON.parse(JSON.stringify(created)));
+        if (!this._store[moduleName]) this._store[moduleName] = [];
+        this._store[moduleName].unshift(JSON.parse(JSON.stringify(created)));
+        if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+          await this.getAll('animals');
+        }
         return JSON.parse(JSON.stringify(created));
       }
 
@@ -1201,19 +1215,26 @@
         }
       }
 
-      if (moduleName === 'animals') {
+      if (API_MODULES[moduleName]) {
         const numId = Number(id);
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
         const payload = Object.assign({}, itemData);
-        delete payload.animal_id;
-        if (payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
-        const updated = await this._apiRequest(`api/animals.php?id=${encodeURIComponent(numId)}`, {
+        delete payload[pk];
+        if (moduleName === 'animals' && payload.age !== undefined && payload.age !== '') payload.age = Number(payload.age);
+        if (payload.animal_id !== undefined && payload.animal_id !== '') payload.animal_id = Number(payload.animal_id);
+        if (payload.adopter_id !== undefined && payload.adopter_id !== '') payload.adopter_id = Number(payload.adopter_id);
+
+        const updated = await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`, {
           method: 'PUT',
           body: payload
         });
-        if (!this._store.animals) this._store.animals = [];
-        const idx = this._store.animals.findIndex(a => Number(a.animal_id) === numId);
-        if (idx >= 0) this._store.animals[idx] = JSON.parse(JSON.stringify(updated));
-        else this._store.animals.unshift(JSON.parse(JSON.stringify(updated)));
+        if (!this._store[moduleName]) this._store[moduleName] = [];
+        const idx = this._store[moduleName].findIndex(r => Number(r[pk]) === numId);
+        if (idx >= 0) this._store[moduleName][idx] = JSON.parse(JSON.stringify(updated));
+        else this._store[moduleName].unshift(JSON.parse(JSON.stringify(updated)));
+        if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+          await this.getAll('animals');
+        }
         return JSON.parse(JSON.stringify(updated));
       }
 
@@ -1263,17 +1284,22 @@
         return { animal_id: Number(id) };
       }
 
-      if (moduleName === 'animals') {
+      if (API_MODULES[moduleName]) {
         const numId = Number(id);
-        await this._apiRequest(`api/animals.php?id=${encodeURIComponent(numId)}`, {
+        const pk = PRIMARY_KEYS[moduleName] || 'id';
+        await this._apiRequest(`${API_MODULES[moduleName]}?id=${encodeURIComponent(numId)}`, {
           method: 'DELETE',
-          body: { animal_id: numId }
+          body: { [pk]: numId }
         });
-        const idx = (this._store.animals || []).findIndex(a => Number(a.animal_id) === numId);
+        const idx = (this._store[moduleName] || []).findIndex(r => Number(r[pk]) === numId);
+        let removed = { [pk]: numId };
         if (idx >= 0) {
-          return this._store.animals.splice(idx, 1)[0];
+          removed = this._store[moduleName].splice(idx, 1)[0];
         }
-        return { animal_id: numId };
+        if (moduleName === 'adoptions' || moduleName === 'foster_care') {
+          await this.getAll('animals');
+        }
+        return removed;
       }
 
       const list = this._store[moduleName] || [];
@@ -1863,13 +1889,14 @@
       this.container = typeof containerId === 'string' ? document.getElementById(containerId) : containerId;
       if (!this.container) return;
 
-      if (this.config.moduleKey === 'animals' && window.PAWS && window.PAWS.Session && !(window.PAWS.supabase && window.PAWS.isSupabaseConfigured)) {
+      const isApiMod = Boolean(API_MODULES[this.config.moduleKey]);
+      if (isApiMod && window.PAWS && window.PAWS.Session && !(window.PAWS.supabase && window.PAWS.isSupabaseConfigured)) {
         const auth = await PAWS.Session.ensureAuth(true);
         if (!auth) return;
       }
 
-      if (this.config.moduleKey === 'animals') {
-        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(Boolean);
+      if (isApiMod) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
         if (lookups.length) {
           await PAWS.DataService.preload(lookups);
         }
@@ -2145,8 +2172,8 @@
     }
 
     async openAddModal() {
-      if (this.config.moduleKey === 'animals') {
-        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(Boolean);
+      if (API_MODULES[this.config.moduleKey]) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
         if (lookups.length) await PAWS.DataService.preload(lookups);
       }
 
@@ -2194,8 +2221,8 @@
     }
 
     async openEditModal(id) {
-      if (this.config.moduleKey === 'animals') {
-        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(Boolean);
+      if (API_MODULES[this.config.moduleKey]) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
         if (lookups.length) await PAWS.DataService.preload(lookups);
       }
 
@@ -2246,8 +2273,8 @@
     }
 
     async openDetailModal(id) {
-      if (this.config.moduleKey === 'animals') {
-        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(Boolean);
+      if (API_MODULES[this.config.moduleKey]) {
+        const lookups = (this.config.fields || []).map(f => f.lookupModule).filter(m => m && API_MODULES[m]);
         if (lookups.length) await PAWS.DataService.preload(lookups);
       }
 
@@ -2489,9 +2516,13 @@
   document.addEventListener('DOMContentLoaded', () => {
     PAWS.App.init();
 
-    // Enforce PHP session guard on Animals module page (M4)
-    const isAnimalsPage = Boolean(document.getElementById('animals-module-target'));
-    if (isAnimalsPage && window.PAWS && window.PAWS.Session) {
+    // Enforce PHP session guard on migrated API module pages (M4/M5)
+    const isApiPage = Boolean(
+      document.getElementById('animals-module-target') ||
+      document.getElementById('adoptions-module-target') ||
+      document.getElementById('foster-care-module-target')
+    );
+    if (isApiPage && window.PAWS && window.PAWS.Session) {
       window.PAWS.Session.ensureAuth(true).then(data => {
         if (data && data.user) {
           const nameEl = document.querySelector('.profile-name');
