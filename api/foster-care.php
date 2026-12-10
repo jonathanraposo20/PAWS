@@ -213,13 +213,24 @@ if ($method === 'GET') {
             $items[] = format_foster_row($row);
         }
         $stmt->close();
+
+        // Count all matching records independently of the current page.
+        $countSql = "SELECT COUNT(*) AS total FROM foster_care fc LEFT JOIN animals a ON a.animal_id = fc.animal_id {$whereSql}";
+        $countStmt = $conn->prepare($countSql);
+        if ($types !== '') {
+            $countStmt->bind_param($types, ...$params);
+        }
+        $countStmt->execute();
+        $countRow = $countStmt->get_result()->fetch_assoc();
+        $total = (int)($countRow['total'] ?? 0);
+        $countStmt->close();
     } catch (mysqli_sql_exception $e) {
         error_log('[PAWS Foster LIST] ' . $e->getMessage());
         json_error('Failed to retrieve foster placements.', 500);
         exit;
     }
 
-    json_success(['items' => $items, 'total' => count($items)], 'Foster placements retrieved.', 200);
+    json_success(['items' => $items, 'total' => $total], 'Foster placements retrieved.', 200);
 }
 
 $user = require_role(['admin', 'staff']);
