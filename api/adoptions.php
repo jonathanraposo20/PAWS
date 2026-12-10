@@ -213,13 +213,24 @@ if ($method === 'GET') {
             $items[] = format_adoption_row($row);
         }
         $stmt->close();
+
+        // Count all matching records independently of the current page.
+        $countSql = "SELECT COUNT(*) AS total FROM adoptions ad LEFT JOIN animals a ON a.animal_id = ad.animal_id LEFT JOIN adopters ap ON ap.adopter_id = ad.adopter_id {$whereSql}";
+        $countStmt = $conn->prepare($countSql);
+        if ($types !== '') {
+            $countStmt->bind_param($types, ...$params);
+        }
+        $countStmt->execute();
+        $countRow = $countStmt->get_result()->fetch_assoc();
+        $total = (int)($countRow['total'] ?? 0);
+        $countStmt->close();
     } catch (mysqli_sql_exception $e) {
         error_log('[PAWS Adoptions LIST] ' . $e->getMessage());
         json_error('Failed to retrieve adoptions.', 500);
         exit;
     }
 
-    json_success(['items' => $items, 'total' => count($items)], 'Adoptions retrieved.', 200);
+    json_success(['items' => $items, 'total' => $total], 'Adoptions retrieved.', 200);
 }
 
 $user = require_role(['admin', 'staff']);
