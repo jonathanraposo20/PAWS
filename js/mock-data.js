@@ -44,7 +44,7 @@ export const INITIAL_MOCK_DATA = {
       age: 1,
       gender: "Male",
       health_status: "Healthy",
-      adoption_status: "Available",
+      adoption_status: "Pending",
       photo_url: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80",
       description: "Playful ginger tabby kitten who loves feather toys and warm sunny windowsills. Litter box trained.",
       admission_date: "2026-02-02"
@@ -96,7 +96,7 @@ export const INITIAL_MOCK_DATA = {
       age: 2,
       gender: "Male",
       health_status: "Healthy",
-      adoption_status: "Available",
+      adoption_status: "Pending",
       photo_url: "https://images.unsplash.com/photo-1537151625747-768eb6cf92b2?auto=format&fit=crop&w=600&q=80",
       description: "Chocolate coat, very loving and friendly with other dogs. Surrendered due to owner relocation abroad.",
       admission_date: "2026-03-12"
@@ -109,7 +109,7 @@ export const INITIAL_MOCK_DATA = {
       age: 1,
       gender: "Female",
       health_status: "Healthy",
-      adoption_status: "Available",
+      adoption_status: "Pending",
       photo_url: "https://images.unsplash.com/photo-1505628346881-b72b27e84530?auto=format&fit=crop&w=600&q=80",
       description: "Curious and spirited beagle girl. Loves sniffing adventures and cuddle time. Great family dog.",
       admission_date: "2026-03-20"
@@ -122,7 +122,7 @@ export const INITIAL_MOCK_DATA = {
       age: 1,
       gender: "Male",
       health_status: "Healthy",
-      adoption_status: "Available",
+      adoption_status: "Pending",
       photo_url: "https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?auto=format&fit=crop&w=600&q=80",
       description: "Gentle bunny rescued from an abandoned pet cage. Enjoys fresh carrots, cilantro, and timothy hay.",
       admission_date: "2026-04-01"
@@ -148,7 +148,7 @@ export const INITIAL_MOCK_DATA = {
       age: 2,
       gender: "Male",
       health_status: "Special Needs",
-      adoption_status: "Available",
+      adoption_status: "In Foster",
       photo_url: "https://images.unsplash.com/photo-1513360309081-37ff0c47bd0c?auto=format&fit=crop&w=600&q=80",
       description: "Three-legged champion with blue eyes. Adapts well to quiet home settings. Very vocal purr.",
       admission_date: "2026-04-18"
@@ -187,7 +187,7 @@ export const INITIAL_MOCK_DATA = {
       age: 2,
       gender: "Female",
       health_status: "Healthy",
-      adoption_status: "Available",
+      adoption_status: "In Foster",
       photo_url: "https://images.unsplash.com/photo-1583337130417-3346a1be7dee?auto=format&fit=crop&w=600&q=80",
       description: "Silky ears, bouncy step, loves fetch games. Rescued in Calangute.",
       admission_date: "2026-05-25"
@@ -200,7 +200,7 @@ export const INITIAL_MOCK_DATA = {
       age: 5,
       gender: "Male",
       health_status: "Healthy",
-      adoption_status: "Available",
+      adoption_status: "Pending",
       photo_url: "https://images.unsplash.com/photo-1598133894008-61f7fdb8cc3a?auto=format&fit=crop&w=600&q=80",
       description: "White fluffy Indian spitz. Alert guard dog with a loyal heart. Loves evening strolls.",
       admission_date: "2026-06-08"
@@ -1248,6 +1248,7 @@ export const INITIAL_MOCK_DATA = {
       name: "Chris De Souza",
       phone: "+91 98230 99881",
       email: "chris.desouza@outlook.com",
+      joining_date: "2025-04-12",
       assigned_responsibility: "Social Media & Pet Photography",
       availability: "Flexible / Evenings",
       status: "Active"
@@ -1257,6 +1258,7 @@ export const INITIAL_MOCK_DATA = {
       name: "Gautami Prabhu",
       phone: "+91 94238 77665",
       email: "gautami.p@gmail.com",
+      joining_date: "2025-05-18",
       assigned_responsibility: "Adoption Drive Event Support",
       availability: "Sunday Afternoons",
       status: "Active"

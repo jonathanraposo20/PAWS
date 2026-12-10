@@ -41,6 +41,14 @@
   --accent-purple-bg: #ede9fe;
   --accent-purple-text: #5b21b6;
 
+  /* Supplemental Palette Tokens */
+  --warning-100: #fef3c7;
+  --warning-800: #92400e;
+  --teal-100: #ccfbf1;
+  --teal-700: #0f766e;
+  --teal-800: #115e59;
+  --success-600: #059669;
+
   /* Light Theme Surfaces & Neutrals */
   --bg-app: #f4f7f5;
   --bg-surface: #ffffff;
@@ -147,6 +155,14 @@
 
   --accent-purple-bg: rgba(139, 92, 246, 0.16);
   --accent-purple-text: #c4b5fd;
+
+  /* Supplemental Dark Mode Tokens */
+  --warning-100: rgba(245, 158, 11, 0.2);
+  --warning-800: #fcd34d;
+  --teal-100: rgba(13, 148, 136, 0.2);
+  --teal-700: #2dd4bf;
+  --teal-800: #5eead4;
+  --success-600: #10b981;
 
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
@@ -490,7 +506,7 @@ button {
   border-color: var(--primary-200);
 }
 
-.badge-dot {
+.header-btn .badge-dot {
   position: absolute;
   top: 8px;
   right: 8px;
@@ -650,6 +666,10 @@ button {
 
 .btn-secondary:hover {
   background-color: var(--border-color);
+}
+
+[data-theme="dark"] .btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .btn-outline {
@@ -818,6 +838,13 @@ button {
 .badge-under-treatment .badge-dot,
 .badge-treatment .badge-dot {
   background-color: #ec4899;
+}
+
+[data-theme="dark"] .badge-under-treatment,
+[data-theme="dark"] .badge-treatment {
+  color: #f9a8d4;
+  background-color: rgba(236, 72, 153, 0.18);
+  border-color: rgba(236, 72, 153, 0.35);
 }
 
 /* Cards */
@@ -1869,6 +1896,10 @@ button {
 }
 input:checked + .slider { background-color: var(--primary-600); }
 input:checked + .slider:before { transform: translateX(20px); }
+.switch input:focus-visible + .slider {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
 
 /* Login Page */
 .login-body {
@@ -2007,9 +2038,12 @@ input:checked + .slider:before { transform: translateX(20px); }
 @media (max-width: 768px) {
   .sidebar {
     transform: translateX(-100%);
+    visibility: hidden;
+    transition: transform var(--trans-normal), visibility var(--trans-normal);
   }
   .sidebar.open {
     transform: translateX(0);
+    visibility: visible;
   }
   .app-main {
     margin-left: 0;

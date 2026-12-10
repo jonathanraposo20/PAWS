@@ -315,14 +315,19 @@ class AppShell {
     const backdrop = document.querySelector('.drawer-backdrop');
 
     if (toggleBtn && sidebar && backdrop) {
+      const closeDrawer = () => {
+        sidebar.classList.remove('open');
+        backdrop.classList.remove('active');
+      };
       toggleBtn.addEventListener('click', () => {
         sidebar.classList.toggle('open');
         backdrop.classList.toggle('active');
       });
-
-      backdrop.addEventListener('click', () => {
-        sidebar.classList.remove('open');
-        backdrop.classList.remove('active');
+      backdrop.addEventListener('click', closeDrawer);
+      document.addEventListener('keydown', (e) => {
+        if ((e.key === 'Escape' || e.key === 'Esc') && sidebar.classList.contains('open')) {
+          closeDrawer();
+        }
       });
     }
 
